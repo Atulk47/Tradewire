@@ -90,6 +90,9 @@ seed: ## Seed demo traders, instruments and opening deposits
 seed-reset: ## Wipe data tables and re-seed
 	uv run python -m scripts.seed --reset
 
+topics: ## Create the Kafka topics
+	uv run python -m scripts.create_topics
+
 # --- phase-gated targets (implemented in the noted phase) ----------------
 
 demo:
@@ -103,9 +106,6 @@ replay:
 
 plots:
 	@echo "[phase 8/9] 'make plots' will render benchmark charts into docs/images/."
-
-topics:
-	@echo "[phase 4] 'make topics' will create the Kafka topics."
 
 clean: ## Remove caches
 	docker compose down -v
