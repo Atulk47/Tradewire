@@ -16,6 +16,9 @@ Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
 - **Phase 1 — Matching engine core**: deterministic price-time engine (`core/`),
   limit/market/IOC/cancel, partial fills, self-trade prevention; 50 unit +
   property tests; ~13k orders/sec single-symbol in-process benchmark.
+- **Phase 2 — Ledger core + database**: pure double-entry ledger, full Postgres
+  schema (Alembic), zero-sum trigger (I1) and balance CHECK (I3) enforced by the
+  database, seed script; integration tests prove the DB rejects bad postings.
 
 ## Architecture (target)
 
