@@ -1,0 +1,24 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    {
+      "type": "text",
+      "title": "Tradewire",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "mode": "markdown",
+        "content": "# Tradewire\n\nDashboard is provisioned. Panels (API latency, outbox lag, Kafka consumer lag, engine apply latency, trades/sec, settlement lag, reconciliation failures, WebSocket connections) are filled in Phase 8."
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["tradewire"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "title": "Tradewire",
+  "uid": "tradewire",
+  "version": 1
+}

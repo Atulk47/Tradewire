@@ -1,0 +1,11 @@
+# Normalize line endings. Keep LF for everything that runs in Linux containers
+# or is read by cross-platform tooling; PowerShell scripts stay CRLF.
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.gif binary
+*.ico binary
