@@ -67,6 +67,10 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["N802", "N803"]
+# FastAPI's Depends()/Query()/Header() in argument defaults is idiomatic (B008).
+"services/api/**" = ["B008"]
+# "Problem" is the RFC 7807 term; it need not end in "Error" (N818).
+"services/api/problems.py" = ["B008", "N818"]
 
 # ---------------------------------------------------------------------------
 # mypy — strict on the pure core; standard elsewhere.
@@ -102,4 +106,5 @@ markers = [
 ]
 filterwarnings = [
     "ignore:testcontainers.postgres is deprecated:DeprecationWarning",
+    "ignore:testcontainers.redis is deprecated:DeprecationWarning",
 ]
