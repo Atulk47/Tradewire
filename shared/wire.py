@@ -84,3 +84,25 @@ def cancel_requested(
         "order_id": order_id,
         "account_id": account_id,
     }, trace_id=trace_id, ts_ns=ts_ns)
+
+
+def trade_settled(
+    *,
+    account_id: str,
+    symbol: str,
+    trade_id: str,
+    journal_id: int,
+    trace_id: str,
+    ts_ns: int,
+    causation_id: str | None = None,
+) -> dict[str, Any]:
+    """The TradeSettled event envelope for the settlement.events topic (spec §5).
+
+    Keyed by ``account_id`` (the outbox row's key) so market data can push a
+    balance update to that account's subscribers; the payload names the trade and
+    the journal entry that moved the money.
+    """
+    return _envelope("TradeSettled", symbol, {
+        "trade_id": trade_id,
+        "journal_id": journal_id,
+    }, trace_id=trace_id, ts_ns=ts_ns, causation_id=causation_id)
