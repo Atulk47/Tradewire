@@ -74,9 +74,23 @@ test-replay: ## Replay/determinism tests
 cov: ## Unit tests with coverage on core/
 	uv run pytest --cov=core --cov-report=term-missing tests/unit
 
+# --- database ------------------------------------------------------------
+migrate: ## Apply all database migrations
+	uv run alembic upgrade head
+
+migrate-down: ## Roll back the last migration
+	uv run alembic downgrade -1
+
+revision: ## Autogenerate a migration: make revision NAME="what changed"
+	uv run alembic revision --autogenerate -m "$(NAME)"
+
+seed: ## Seed demo traders, instruments and opening deposits
+	uv run python -m scripts.seed
+
+seed-reset: ## Wipe data tables and re-seed
+	uv run python -m scripts.seed --reset
+
 # --- phase-gated targets (implemented in the noted phase) ----------------
-seed:
-	@echo "[phase 2] 'make seed' will create demo traders, instruments and deposits."
 
 demo:
 	@echo "[phase 9] 'make demo' will run three trading bots for 60 seconds."
