@@ -1,0 +1,61 @@
+# Tradewire
+
+An **event-sourced stock exchange**: clients place orders over an API, a per-symbol
+matching engine pairs them with price-time priority, trades settle into a double-entry
+ledger, and live market data streams to browsers over WebSocket. Every state change is a
+Kafka event, so the entire exchange can be rebuilt exactly by replaying its history.
+
+> Built for correctness first — no money or shares are ever created, lost or
+> double-counted, even under crashes, retries and duplicate delivery.
+
+## Status
+
+Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Currently: **Phase 0 —
+Foundations** complete (repo, tooling, CI, infra stack).
+
+## Architecture (target)
+
+```mermaid
+flowchart LR
+  C[Client / Web UI] -->|REST| API[Order API]
+  API -->|reserve funds + outbox row, 1 txn| PG[(PostgreSQL)]
+  PG --> RELAY[Outbox relay]
+  RELAY -->|orders.commands| K[(Kafka)]
+  K --> ENG[Matching engine, 1 per partition]
+  ENG -->|orders.events / trades| K
+  K --> SET[Settlement]
+  SET -->|ledger postings| PG
+  K --> MD[Market data]
+  MD --> R[(Redis)]
+  MD -->|WebSocket| C
+  REC[Reconciler] --> PG
+```
+
+## Quick start
+
+Requires Docker Desktop, [uv](https://docs.astral.sh/uv/), and (optionally) GNU Make.
+
+```bash
+make install     # sync the Python environment (uv, Python 3.12)
+make up          # start Kafka, Postgres, Redis, Prometheus, Grafana (waits until healthy)
+make test        # run the test suite
+make down        # stop the stack
+```
+
+On Windows without GNU Make, use `.\make.ps1 <target>` (e.g. `.\make.ps1 up`).
+
+Services once running: Grafana at http://localhost:3000 (admin/admin), Prometheus at
+http://localhost:9090, Kafka on `localhost:29092`, Postgres on `localhost:5432`, Redis on
+`localhost:6379`.
+
+## Tech stack
+
+Python 3.12 · FastAPI · Apache Kafka (KRaft) · PostgreSQL 16 · Redis 7 · React/Vite/TS ·
+Prometheus + Grafana · pytest / Hypothesis / Testcontainers · uv · ruff · mypy · Docker Compose.
+
+## Docs
+
+- [docs/SPEC.md](docs/SPEC.md) — the full build specification.
+- [docs/architecture.md](docs/architecture.md) — service-by-service walkthrough.
+- [docs/decisions/](docs/decisions/) — architecture decision records (ADRs).
+- [docs/learning/](docs/learning/) — one teaching note per phase.
