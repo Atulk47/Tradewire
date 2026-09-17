@@ -22,6 +22,12 @@ Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
 - **Phase 3 — Order API**: FastAPI gateway with API-key auth, Redis token-bucket
   rate limiting, validation, idempotency keys, fund holds, and order + outbox
   written in one transaction; RFC 7807 errors; containerized in the stack.
+- **Phase 4 — Outbox relay + engine service**: outbox relay (SKIP LOCKED batches,
+  at-least-once), matching-engine service with read-process-write Kafka
+  transactions (exactly-once) and command dedup, and an order-status projector;
+  Kafka topic setup. An order placed via the API flows to `orders.events` and
+  `trades`, and duplicate commands produce no duplicate events (verified on real
+  Kafka/Postgres/Redis via Testcontainers).
 
 ## Architecture (target)
 
