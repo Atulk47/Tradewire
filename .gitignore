@@ -20,9 +20,8 @@ htmlcov/
 web/node_modules/
 web/dist/
 
-# Benchmarks / generated artifacts
-bench/results/*.csv
-docs/images/*.png
+# Benchmark results and rendered charts ARE committed (spec §8), so they are not
+# ignored here — the README shows them.
 
 # OS / editors
 .DS_Store

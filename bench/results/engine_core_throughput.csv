@@ -1,0 +1,2 @@
+timestamp,git_commit,machine,cpu,python,n_orders,orders_per_sec,p50_us,p99_us,final_book_size
+2026-09-17T12:01:24+00:00,6fcc189,Windows-11-10.0.26200-SP0,"Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",3.12.11,1000000,12997,25.50,332.00,13
