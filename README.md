@@ -19,6 +19,9 @@ Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
 - **Phase 2 — Ledger core + database**: pure double-entry ledger, full Postgres
   schema (Alembic), zero-sum trigger (I1) and balance CHECK (I3) enforced by the
   database, seed script; integration tests prove the DB rejects bad postings.
+- **Phase 3 — Order API**: FastAPI gateway with API-key auth, Redis token-bucket
+  rate limiting, validation, idempotency keys, fund holds, and order + outbox
+  written in one transaction; RFC 7807 errors; containerized in the stack.
 
 ## Architecture (target)
 
