@@ -19,6 +19,7 @@ from __future__ import annotations
 import uuid
 
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
 from core.ledger import JournalEntry, LedgerRef
@@ -26,18 +27,22 @@ from shared.models import Balance, LedgerAccount, Posting
 from shared.models import JournalEntry as JournalEntryRow
 
 
-def get_or_create_ledger_account(session: Session, ref: LedgerRef) -> int:
-    """Return the ledger_accounts.id for ``ref``, creating the row if needed."""
+def _ledger_account_query(ref: LedgerRef):  # type: ignore[no-untyped-def]
     owner = uuid.UUID(ref.owner) if ref.owner is not None else None
-    stmt = select(LedgerAccount.id).where(
+    return owner, select(LedgerAccount.id).where(
         LedgerAccount.owner_account_id.is_(owner) if owner is None
         else LedgerAccount.owner_account_id == owner,
         LedgerAccount.asset == ref.asset,
         LedgerAccount.kind == str(ref.kind),
     )
+
+
+def get_or_create_ledger_account(session: Session, ref: LedgerRef) -> int:
+    """Return the ledger_accounts.id for ``ref``, creating the row if needed."""
+    owner, stmt = _ledger_account_query(ref)
     existing = session.execute(stmt).scalar_one_or_none()
     if existing is not None:
-        return existing
+        return int(existing)
     account = LedgerAccount(owner_account_id=owner, asset=ref.asset, kind=str(ref.kind))
     session.add(account)
     session.flush()  # assign account.id
@@ -63,4 +68,34 @@ def post_journal(session: Session, entry: JournalEntry) -> int:
         assert balance is not None  # created alongside the ledger account
         balance.amount += posting.amount
     session.flush()
+    return row.id
+
+
+async def get_or_create_ledger_account_async(session: AsyncSession, ref: LedgerRef) -> int:
+    """Async twin of :func:`get_or_create_ledger_account` (used by the API/settlement)."""
+    owner, stmt = _ledger_account_query(ref)
+    existing = (await session.execute(stmt)).scalar_one_or_none()
+    if existing is not None:
+        return int(existing)
+    account = LedgerAccount(owner_account_id=owner, asset=ref.asset, kind=str(ref.kind))
+    session.add(account)
+    await session.flush()
+    session.add(Balance(ledger_account_id=account.id, kind=str(ref.kind), amount=0))
+    await session.flush()
+    return account.id
+
+
+async def post_journal_async(session: AsyncSession, entry: JournalEntry) -> int:
+    """Async twin of :func:`post_journal`. Does not commit."""
+    row = JournalEntryRow(kind=str(entry.kind), trade_id=entry.trade_id)
+    session.add(row)
+    await session.flush()
+    for posting in entry.postings:
+        account_id = await get_or_create_ledger_account_async(session, posting.ref)
+        session.add(Posting(
+            journal_id=row.id, ledger_account_id=account_id, amount=posting.amount))
+        balance = await session.get(Balance, account_id)
+        assert balance is not None
+        balance.amount += posting.amount
+    await session.flush()
     return row.id
