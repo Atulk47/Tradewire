@@ -17,6 +17,7 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.0.36",
     "alembic>=1.14",
     "asyncpg>=0.30",
+    "psycopg[binary]>=3.2",
     "redis>=5.2",
     "prometheus-client>=0.21",
     "structlog>=24.4",
@@ -48,7 +49,8 @@ package = false
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-extend-exclude = ["web", ".venv"]
+# Alembic autogenerates long, machine-formatted lines; don't lint them.
+extend-exclude = ["web", ".venv", "migrations/versions"]
 
 [tool.ruff.lint]
 select = [
@@ -97,4 +99,7 @@ addopts = "-ra"
 markers = [
     "integration: tests that need Kafka/Postgres/Redis via Testcontainers",
     "replay: deterministic replay tests over long command sessions",
+]
+filterwarnings = [
+    "ignore:testcontainers.postgres is deprecated:DeprecationWarning",
 ]
