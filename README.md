@@ -28,6 +28,12 @@ Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
   Kafka topic setup. An order placed via the API flows to `orders.events` and
   `trades`, and duplicate commands produce no duplicate events (verified on real
   Kafka/Postgres/Redis via Testcontainers).
+- **Phase 5 — Settlement**: consumes `trades` and settles each into the
+  double-entry ledger exactly once (`processed_events` + UNIQUE `trade_id`),
+  releasing the buyer's excess hold and drawing both holds down; releases
+  remaining holds on cancel/reject; poison messages go to a DLQ with backoff. Two
+  traders cross and balances land exact to the paisa, and duplicate trade messages
+  change nothing (I7) — verified end-to-end on real infra.
 
 ## Architecture (target)
 
