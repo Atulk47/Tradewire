@@ -10,8 +10,12 @@ Kafka event, so the entire exchange can be rebuilt exactly by replaying its hist
 
 ## Status
 
-Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Currently: **Phase 0 —
-Foundations** complete (repo, tooling, CI, infra stack).
+Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
+
+- **Phase 0 — Foundations**: repo, tooling, CI, infra stack.
+- **Phase 1 — Matching engine core**: deterministic price-time engine (`core/`),
+  limit/market/IOC/cancel, partial fills, self-trade prevention; 50 unit +
+  property tests; ~13k orders/sec single-symbol in-process benchmark.
 
 ## Architecture (target)
 
