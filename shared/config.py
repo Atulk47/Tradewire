@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     market_collar_pct: int = 5
 
     log_level: str = "INFO"
+    prometheus_port: int = 9100
 
     @property
     def sync_database_url(self) -> str:
