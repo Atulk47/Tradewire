@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     prometheus_port: int = 9100
 
+    # Market data (Phase 7).
+    marketdata_port: int = 8001
+    ws_max_queue: int = 1000
+    trades_cap: int = 200
+    depth_levels: int = 10
+    candle_history: int = 240
+
     @property
     def sync_database_url(self) -> str:
         """The same database over psycopg (sync), for Alembic and the seed script."""
