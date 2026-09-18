@@ -8,6 +8,9 @@ from __future__ import annotations
 import os
 import socket
 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
 from services.engine.engine_runner import EngineRunner
 from shared.config import settings
 from shared.kafka import make_consumer, make_producer
@@ -22,7 +25,9 @@ def main() -> int:
     txn_id = os.environ.get("ENGINE_TXN_ID", f"engine-{socket.gethostname()}")
     consumer = make_consumer("engine", read_committed=True)
     producer = make_producer(transactional_id=txn_id)
-    runner = EngineRunner(consumer, producer)
+    db = create_engine(settings.sync_database_url, pool_pre_ping=True)
+    factory = sessionmaker(db, expire_on_commit=False)
+    runner = EngineRunner(consumer, producer, factory=factory)
     try:
         runner.run()
     finally:

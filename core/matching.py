@@ -91,6 +91,16 @@ class MatchingEngine:
             return self._apply_submit(command)
         return self._apply_cancel(command)
 
+    @property
+    def sequence(self) -> int:
+        """The last per-symbol event sequence assigned (0 before any event)."""
+        return self._seq
+
+    def restore(self, *, sequence: int, last_trade_price: PricePaise | None) -> None:
+        """Set the scalar state from a snapshot (the caller re-adds resting orders)."""
+        self._seq = sequence
+        self.last_trade_price = last_trade_price
+
     # --- submit ----------------------------------------------------------
     def _apply_submit(self, cmd: SubmitCommand) -> list[Event]:
         out: list[Event] = []

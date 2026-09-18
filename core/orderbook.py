@@ -75,6 +75,19 @@ class OrderBook:
         """All resting orders, in no particular order (for tests/reconciliation)."""
         return list(self._index.values())
 
+    def ordered(self) -> list[RestingOrder]:
+        """Resting orders in deterministic price-time order (asks then bids, ascending
+        price, oldest-first within a level). Re-adding this list with :meth:`add`
+        rebuilds a byte-identical book — the basis for engine snapshots (Phase 6)."""
+        out: list[RestingOrder] = []
+        for book in (self._asks, self._bids):
+            for price in book:  # SortedDict iterates ascending
+                node: RestingOrder | None = book[price].head
+                while node is not None:
+                    out.append(node)
+                    node = node.next
+        return out
+
     def best_bid(self) -> RestingOrder | None:
         """Highest-priced bid, oldest first; ``None`` if there are no bids."""
         if not self._bids:
