@@ -34,6 +34,13 @@ Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
   remaining holds on cancel/reject; poison messages go to a DLQ with backoff. Two
   traders cross and balances land exact to the paisa, and duplicate trade messages
   change nothing (I7) — verified end-to-end on real infra.
+- **Phase 6 — Snapshots, recovery & replay**: the engine snapshots its state every
+  N commands and, on restart, restores the latest snapshot, seeks back and replays
+  to the committed offset without re-publishing — so a killed engine recovers with
+  zero lost or duplicated trades. `make replay` rebuilds the event stream from
+  offset 0 and diffs it against the live log. A 100k-command session is
+  byte-identical rebuilt from zero or from a snapshot (I9) with a gap-free sequence
+  (I10), and the crash-recovery path is verified on real Kafka/Postgres.
 
 ## Architecture (target)
 
