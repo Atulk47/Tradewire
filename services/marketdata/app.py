@@ -100,6 +100,9 @@ async def _serve_ws(app: FastAPI, websocket: WebSocket) -> None:
     async def pump() -> None:  # Redis pub/sub -> bounded queue
         nonlocal overflow
         while not stop.is_set():
+            if not pubsub.subscribed:  # get_message errors before the first subscribe
+                await asyncio.sleep(0.05)
+                continue
             message = await pubsub.get_message(timeout=1.0)
             if message is not None and message.get("type") == "message":
                 try:
