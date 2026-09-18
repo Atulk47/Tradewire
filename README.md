@@ -41,6 +41,14 @@ Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
   offset 0 and diffs it against the live log. A 100k-command session is
   byte-identical rebuilt from zero or from a snapshot (I9) with a gap-free sequence
   (I10), and the crash-recovery path is verified on real Kafka/Postgres.
+- **Phase 7 — Market data + web UI**: a market-data service folds `orders.events` /
+  `trades` into Redis views (top-of-book depth, trade tape, 1-minute candles, last
+  price) and publishes to pub/sub; a WebSocket server fans updates out to clients
+  (with a bounded queue that drops slow consumers) alongside REST snapshots. A
+  React/Vite UI shows a live book ladder, tape, candle chart, order entry, open
+  orders and balances for the demo traders. Views are derived, so a Redis flush
+  rebuilds from the log — verified on real infra, and the live WebSocket fan-out is
+  tested end to end.
 
 ## Architecture (target)
 
