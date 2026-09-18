@@ -74,16 +74,31 @@ Requires Docker Desktop, [uv](https://docs.astral.sh/uv/), and (optionally) GNU 
 
 ```bash
 make install     # sync the Python environment (uv, Python 3.12)
-make up          # start Kafka, Postgres, Redis, Prometheus, Grafana (waits until healthy)
+make up          # start the whole stack: infra + API, relay, engine, projector,
+                 # settlement and market data (an init step migrates, seeds and
+                 # creates topics automatically)
 make test        # run the test suite
 make down        # stop the stack
+
+# The web UI (separate dev server; proxies to the API and market-data services):
+cd web && npm install && npm run dev   # http://localhost:5173
 ```
 
 On Windows without GNU Make, use `.\make.ps1 <target>` (e.g. `.\make.ps1 up`).
 
-Services once running: Grafana at http://localhost:3000 (admin/admin), Prometheus at
-http://localhost:9090, Kafka on `localhost:29092`, Postgres on `localhost:5432`, Redis on
-`localhost:6379`.
+Open the UI at http://localhost:5173, pick two demo traders (alice/bob) in two tabs,
+and trade against each other — the book, tape, candles and balances update live.
+
+Services once running: web UI at http://localhost:5173, Order API at
+http://localhost:8000, market data (REST + `/ws`) at http://localhost:8001, Grafana at
+http://localhost:3000 (admin/admin), Prometheus at http://localhost:9090, Kafka on
+`localhost:29092`, Postgres on `localhost:5432`, Redis on `localhost:6379`.
+
+> **Building on OneDrive (Windows):** if the repo lives under a OneDrive folder, its
+> files are "Files On-Demand" reparse points that Docker's BuildKit can't read. Build
+> the images with the legacy builder once: `DOCKER_BUILDKIT=0 docker build -t
+> tradewire-app:latest .` and `DOCKER_BUILDKIT=0 docker build -f services/api/Dockerfile
+> -t tradewire-api:latest .`, then `docker compose up -d --no-build`.
 
 ## Tech stack
 

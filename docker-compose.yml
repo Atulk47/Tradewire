@@ -3,6 +3,29 @@
 # are added to this file in later phases.
 name: tradewire
 
+# Shared config for the application services (relay, engine, projector, settlement,
+# market data). They all run from one image and differ only in their command.
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: tradewire-app:latest
+  environment: &app-env
+    DATABASE_URL: postgresql+asyncpg://tradewire:tradewire@postgres:5432/tradewire
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    REDIS_URL: redis://redis:6379/0
+    LOG_LEVEL: INFO
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
+    init:
+      condition: service_completed_successfully
+  restart: unless-stopped
+
 services:
   # --- Kafka in KRaft mode (single-node broker + controller, no ZooKeeper) ---
   kafka:
@@ -90,6 +113,7 @@ services:
     build:
       context: .
       dockerfile: services/api/Dockerfile
+    image: tradewire-api:latest
     container_name: tradewire-api
     ports:
       - "8000:8000"
@@ -105,6 +129,8 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      init:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c",
              "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz').status==200 else 1)"]
@@ -112,6 +138,55 @@ services:
       timeout: 5s
       retries: 10
       start_period: 15s
+
+  # --- One-shot init: migrate, seed, create topics (Phase 7 stack wiring) ---
+  init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tradewire-app:latest
+    container_name: tradewire-init
+    command: ["sh", "-c",
+      "uv run alembic upgrade head && uv run python -m scripts.seed && uv run python -m scripts.create_topics"]
+    environment: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    restart: "no"
+
+  # --- Outbox relay (Phase 4) ---
+  relay:
+    <<: *app
+    container_name: tradewire-relay
+    command: ["uv", "run", "python", "-m", "services.outbox_relay"]
+
+  # --- Matching engine (Phase 4/6) ---
+  engine:
+    <<: *app
+    container_name: tradewire-engine
+    command: ["uv", "run", "python", "-m", "services.engine"]
+
+  # --- Order-status projector (Phase 4) ---
+  projector:
+    <<: *app
+    container_name: tradewire-projector
+    command: ["uv", "run", "python", "-m", "services.projector"]
+
+  # --- Settlement (Phase 5) ---
+  settlement:
+    <<: *app
+    container_name: tradewire-settlement
+    command: ["uv", "run", "python", "-m", "services.settlement"]
+
+  # --- Market data: REST snapshots + WebSocket (Phase 7) ---
+  marketdata:
+    <<: *app
+    container_name: tradewire-marketdata
+    command: ["uv", "run", "python", "-m", "services.marketdata"]
+    ports:
+      - "8001:8001"
 
   # --- Grafana ---
   grafana:
