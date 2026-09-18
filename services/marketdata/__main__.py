@@ -8,6 +8,7 @@ async app (REST snapshots + /ws) on the main thread.
 
 from __future__ import annotations
 
+import os
 import threading
 
 import redis as redis_sync
@@ -20,17 +21,25 @@ from shared.config import settings
 from shared.kafka import make_consumer
 from shared.logging import configure_logging, get_logger
 
+log = get_logger("marketdata")
+
 
 def _run_consumer() -> None:
-    consumer = make_consumer("marketdata", read_committed=True)
-    redis = redis_sync.Redis.from_url(settings.redis_url, decode_responses=True)
-    factory = sessionmaker(create_engine(settings.sync_database_url, pool_pre_ping=True))
-    MarketDataConsumer(consumer, redis, factory).run()
+    try:
+        consumer = make_consumer("marketdata", read_committed=True)
+        redis = redis_sync.Redis.from_url(settings.redis_url, decode_responses=True)
+        factory = sessionmaker(create_engine(settings.sync_database_url, pool_pre_ping=True))
+        MarketDataConsumer(consumer, redis, factory).run()
+    except Exception as exc:  # e.g. a transient DB/Kafka error at startup
+        # The consumer is the point of this service; if it dies, exit so the
+        # container restarts (deps will be ready by then) rather than serving a
+        # frozen cache from a live-looking uvicorn.
+        log.error("marketdata.consumer_crashed", error=str(exc))
+        os._exit(1)
 
 
 def main() -> int:
     configure_logging(settings.log_level)
-    log = get_logger("marketdata")
     thread = threading.Thread(target=_run_consumer, name="md-consumer", daemon=True)
     thread.start()
     log.info("marketdata.serving", port=settings.marketdata_port)
