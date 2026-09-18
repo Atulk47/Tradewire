@@ -27,7 +27,7 @@ switch ($Target) {
     "topics"    { uv run python -m scripts.create_topics }
     "demo"      { Write-Host "[phase 9] 'demo' not implemented yet." }
     "reconcile" { Write-Host "[phase 8] 'reconcile' not implemented yet." }
-    "replay"    { Write-Host "[phase 6] 'replay' not implemented yet." }
+    "replay"    { uv run python -m scripts.replay --verify }
     "plots"     { Write-Host "[phase 8/9] 'plots' not implemented yet." }
     default {
         Write-Host "Tradewire (make.ps1). Targets: install up down restart logs ps lint fmt typecheck test cov seed demo reconcile replay plots"

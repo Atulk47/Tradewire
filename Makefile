@@ -93,6 +93,9 @@ seed-reset: ## Wipe data tables and re-seed
 topics: ## Create the Kafka topics
 	uv run python -m scripts.create_topics
 
+replay: ## Rebuild engine state from orders.commands (offset 0); --verify diffs vs the live log
+	uv run python -m scripts.replay --verify
+
 # --- phase-gated targets (implemented in the noted phase) ----------------
 
 demo:
@@ -100,9 +103,6 @@ demo:
 
 reconcile:
 	@echo "[phase 8] 'make reconcile' will run all invariant checks against Postgres."
-
-replay:
-	@echo "[phase 6] 'make replay' will rebuild engine state from Kafka offset 0."
 
 plots:
 	@echo "[phase 8/9] 'make plots' will render benchmark charts into docs/images/."
