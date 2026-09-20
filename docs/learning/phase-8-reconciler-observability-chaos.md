@@ -65,6 +65,19 @@ flowchart LR
    and **[infra/prometheus.yml](../../infra/prometheus.yml)** — the dashboard and
    scrape config.
 
+## The bug this phase caught
+
+This isn't hypothetical. The first time the reconciler ran under chaos load it
+flagged **I4** (a balance no longer equalled the sum of its postings) and **I2**
+(supply didn't net to zero), off by a fixed 75,075 paise. The cause was a classic
+**lost update**: `post_journal` did `balance.amount += delta` — a read-modify-write
+— so when the API placed a hold on a trader while settlement posted a trade on the
+*same* balance, one update clobbered the other. It never showed in the low-load
+tests; the concurrency of chaos load surfaced it in seconds. The fix was an atomic
+`UPDATE balances SET amount = amount + :delta` (ADR-less, see the commit). After
+it, **614 concurrent trades plus an engine kill leave all eight invariants
+holding**. That is exactly why an independent reconciler earns its keep.
+
 ## Design decisions and trade-offs
 
 - **Reconciler re-checks invariants in SQL** — [ADR 0020](../decisions/0020-reconciler-sql-invariant-checks.md).
