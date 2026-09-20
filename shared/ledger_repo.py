@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
@@ -64,9 +64,12 @@ def post_journal(session: Session, entry: JournalEntry) -> int:
         account_id = get_or_create_ledger_account(session, posting.ref)
         session.add(Posting(
             journal_id=row.id, ledger_account_id=account_id, amount=posting.amount))
-        balance = session.get(Balance, account_id)
-        assert balance is not None  # created alongside the ledger account
-        balance.amount += posting.amount
+        # Atomic in-place increment (SET amount = amount + delta), not a
+        # read-modify-write, so concurrent posters (API holds + settlement) can't
+        # lose an update on the same balance — the CHECK still fires on the result.
+        session.execute(
+            update(Balance).where(Balance.ledger_account_id == account_id)
+            .values(amount=Balance.amount + posting.amount))
     session.flush()
     return row.id
 
@@ -94,8 +97,9 @@ async def post_journal_async(session: AsyncSession, entry: JournalEntry) -> int:
         account_id = await get_or_create_ledger_account_async(session, posting.ref)
         session.add(Posting(
             journal_id=row.id, ledger_account_id=account_id, amount=posting.amount))
-        balance = await session.get(Balance, account_id)
-        assert balance is not None
-        balance.amount += posting.amount
+        # Atomic in-place increment — see the note in post_journal.
+        await session.execute(
+            update(Balance).where(Balance.ledger_account_id == account_id)
+            .values(amount=Balance.amount + posting.amount))
     await session.flush()
     return row.id
