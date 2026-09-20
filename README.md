@@ -1,12 +1,23 @@
 # Tradewire
 
+![tests](https://img.shields.io/badge/tests-85%20passing-brightgreen)
+![coverage](https://img.shields.io/badge/core%20coverage-98%25-brightgreen)
+![python](https://img.shields.io/badge/python-3.12-blue)
+![typed](https://img.shields.io/badge/mypy-strict%20on%20core-blue)
+![license](https://img.shields.io/badge/status-portfolio-lightgrey)
+
 An **event-sourced stock exchange**: clients place orders over an API, a per-symbol
 matching engine pairs them with price-time priority, trades settle into a double-entry
 ledger, and live market data streams to browsers over WebSocket. Every state change is a
 Kafka event, so the entire exchange can be rebuilt exactly by replaying its history.
 
 > Built for correctness first — no money or shares are ever created, lost or
-> double-counted, even under crashes, retries and duplicate delivery.
+> double-counted, even under crashes, retries and duplicate delivery. An independent
+> reconciler checks the ledger invariants continuously; it caught a real lost-update
+> bug under chaos load, which was fixed and re-verified under 614 concurrent trades.
+
+New here? Start with **[docs/learning/00-reading-order.md](docs/learning/00-reading-order.md)**.
+Interviewing on this project? See **[docs/interview-guide.md](docs/interview-guide.md)**.
 
 ## Status
 
@@ -57,6 +68,66 @@ Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
   `trace_id` end to end. Chaos scripts (`kill_*`, `pause_postgres`,
   `duplicate_trades`) each end by running the reconciler + replay check — verified
   live: re-publishing every trade settles nothing twice and all invariants hold.
+- **Phase 9 — Benchmarks & docs**: engine-throughput, recovery-time and end-to-end
+  latency benchmarks (`bench/`, results in `bench/results/`), `make demo` (three
+  bots), `make plots` (charts), plus this README's results table, a
+  [service walkthrough](docs/architecture.md), a
+  [reading order](docs/learning/00-reading-order.md) and an
+  [interview guide](docs/interview-guide.md) with the measured numbers.
+
+## Results
+
+Measured on a Windows 11 dev laptop (Intel, Docker Desktop / WSL2). Benchmarks live
+in `bench/` and write CSVs to `bench/results/`; charts are rendered by `make plots`.
+
+| Metric | Result | How measured |
+| --- | --- | --- |
+| Matching-engine throughput | **~13,000 orders/sec** | 1,000,000 single-symbol orders, pure `core/` in-process |
+| Engine apply latency | **p50 25 µs · p99 332 µs** | same run |
+| Crash recovery (replay) | **~0.34 s** to replay a 10,000-command snapshot interval (~30k cmds/sec) | `bench/recovery_time.py` — restore snapshot + replay, in-process |
+| Order API latency | **~80 ms** for one order (idempotency + fund hold + order + outbox, one txn) | sequential requests against the containerized API |
+| Correctness | **85 tests** green · **98 %** line coverage on `core/` · all 8 DB invariants hold under chaos | `make test`, `make cov`, `make reconcile` |
+
+![engine throughput](docs/images/engine_throughput.png)
+![crash recovery](docs/images/recovery_time.png)
+
+The matching engine and recovery numbers are in-process and so are a property of the
+code, not the host. End-to-end throughput is **intentionally rate-limited** at the API
+(50 orders/sec per account) and, on a single-worker dev container, is I/O-bound on
+Docker Desktop's volume rather than by the design — it scales out with more API workers
+and instances. Numbers are reported honestly for the machine used.
+
+## Correctness guarantees
+
+Ten invariants (spec §7) hold at all times, each checked by tests, the reconciler and
+chaos runs:
+
+| # | Invariant | Proven by |
+| --- | --- | --- |
+| I1 | Journal postings sum to zero per asset | DB trigger · reconciler · [test_ledger](tests/unit/test_ledger.py) |
+| I2 | Asset supply conserved (only deposits change it) | reconciler · [property tests](tests/property/) |
+| I3 | No AVAILABLE/HELD balance goes negative | DB CHECK · reconciler |
+| I4 | Balance equals the sum of its postings | reconciler · [test_reconciler](tests/integration/test_reconciler.py) |
+| I5 | An open order's hold covers what it can consume | reconciler |
+| I6 | `filled_qty` never exceeds `qty` | engine assertion · property tests |
+| I7 | Each trade settled exactly once | UNIQUE `trade_id` + `processed_events` · [test_settlement](tests/integration/test_settlement.py) |
+| I8 | The book never rests crossed | engine assertion · property tests |
+| I9 | Replay from offset 0 is byte-identical | [tests/replay/](tests/replay/) · `make replay --verify` |
+| I10 | Per-symbol sequence is gap-free and increasing | replay tests · market-data consumer |
+
+Recovery is proven end to end by [test_recovery](tests/integration/test_recovery.py):
+an engine killed mid-load restores its snapshot, replays, and finishes with zero lost or
+duplicated trades.
+
+## Design decisions
+
+The non-obvious choices are recorded as ADRs in [docs/decisions/](docs/decisions/).
+Highlights: [idempotent transactional intake](docs/decisions/0007-idempotent-transactional-order-intake.md),
+[exactly-once engine](docs/decisions/0009-exactly-once-matching-engine.md),
+[the transactional outbox](docs/decisions/0010-outbox-relay-delivery.md),
+[exactly-once settlement](docs/decisions/0012-exactly-once-settlement.md),
+[snapshots](docs/decisions/0015-engine-snapshots.md) and
+[restore-and-replay recovery](docs/decisions/0016-restore-and-replay-recovery.md).
 
 ## Architecture (target)
 

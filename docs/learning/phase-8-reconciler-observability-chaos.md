@@ -74,8 +74,8 @@ flagged **I4** (a balance no longer equalled the sum of its postings) and **I2**
 — so when the API placed a hold on a trader while settlement posted a trade on the
 *same* balance, one update clobbered the other. It never showed in the low-load
 tests; the concurrency of chaos load surfaced it in seconds. The fix was an atomic
-`UPDATE balances SET amount = amount + :delta` (ADR-less, see the commit). After
-it, **614 concurrent trades plus an engine kill leave all eight invariants
+`UPDATE balances SET amount = amount + :delta` ([ADR 0022](../decisions/0022-atomic-balance-increments.md)).
+After it, **614 concurrent trades plus an engine kill leave all eight invariants
 holding**. That is exactly why an independent reconciler earns its keep.
 
 ## Design decisions and trade-offs
