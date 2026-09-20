@@ -12,8 +12,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 echo "[chaos] disrupting '${SERVICE}' — ${ROUNDS} kills, ${INTERVAL}s apart (run ./chaos/load.sh alongside)"
 for i in $(seq 1 "$ROUNDS"); do
-  echo "[chaos] SIGKILL ${CONTAINER} (round ${i}/${ROUNDS}); restart policy brings it back"
-  docker kill "${CONTAINER}" >/dev/null 2>&1 || echo "[chaos] (already down; will restart)"
+  echo "[chaos] SIGKILL ${CONTAINER} (round ${i}/${ROUNDS})"
+  docker kill "${CONTAINER}" >/dev/null 2>&1 || echo "[chaos] (already down)"
+  sleep 2
+  # Bring it back explicitly — Docker Desktop does not reliably fire the compose
+  # restart policy on `docker kill`, and this exercises the same crash recovery.
+  echo "[chaos] restarting ${SERVICE}; it restores its snapshot and replays"
+  docker compose up -d "${SERVICE}" >/dev/null 2>&1 || docker start "${CONTAINER}" >/dev/null 2>&1
   sleep "${INTERVAL}"
 done
 

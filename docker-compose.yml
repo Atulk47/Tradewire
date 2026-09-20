@@ -147,7 +147,7 @@ services:
     image: tradewire-app:latest
     container_name: tradewire-init
     command: ["sh", "-c",
-      "uv run alembic upgrade head && uv run python -m scripts.seed && uv run python -m scripts.create_topics"]
+      "uv run --no-dev alembic upgrade head && uv run --no-dev python -m scripts.seed && uv run --no-dev python -m scripts.create_topics"]
     environment: *app-env
     depends_on:
       postgres:
@@ -160,37 +160,37 @@ services:
   relay:
     <<: *app
     container_name: tradewire-relay
-    command: ["uv", "run", "python", "-m", "services.outbox_relay"]
+    command: ["uv", "run", "--no-dev", "python", "-m", "services.outbox_relay"]
 
   # --- Matching engine (Phase 4/6) ---
   engine:
     <<: *app
     container_name: tradewire-engine
-    command: ["uv", "run", "python", "-m", "services.engine"]
+    command: ["uv", "run", "--no-dev", "python", "-m", "services.engine"]
 
   # --- Order-status projector (Phase 4) ---
   projector:
     <<: *app
     container_name: tradewire-projector
-    command: ["uv", "run", "python", "-m", "services.projector"]
+    command: ["uv", "run", "--no-dev", "python", "-m", "services.projector"]
 
   # --- Settlement (Phase 5) ---
   settlement:
     <<: *app
     container_name: tradewire-settlement
-    command: ["uv", "run", "python", "-m", "services.settlement"]
+    command: ["uv", "run", "--no-dev", "python", "-m", "services.settlement"]
 
   # --- Reconciler (Phase 8): checks invariants against Postgres every 30s ---
   reconciler:
     <<: *app
     container_name: tradewire-reconciler
-    command: ["uv", "run", "python", "-m", "services.reconciler"]
+    command: ["uv", "run", "--no-dev", "python", "-m", "services.reconciler"]
 
   # --- Market data: REST snapshots + WebSocket (Phase 7) ---
   marketdata:
     <<: *app
     container_name: tradewire-marketdata
-    command: ["uv", "run", "python", "-m", "services.marketdata"]
+    command: ["uv", "run", "--no-dev", "python", "-m", "services.marketdata"]
     ports:
       - "8001:8001"
 
