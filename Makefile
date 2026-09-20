@@ -98,14 +98,18 @@ replay: ## Rebuild engine state from orders.commands (offset 0); --verify diffs 
 
 # --- phase-gated targets (implemented in the noted phase) ----------------
 
-demo:
-	@echo "[phase 9] 'make demo' will run three trading bots for 60 seconds."
+demo: ## Run three trading bots against the API for 60 seconds
+	uv run python bench/demo.py
+
+bench: ## Run the engine-throughput and recovery benchmarks
+	uv run python -m bench.engine_throughput
+	uv run python -m bench.recovery_time
 
 reconcile: ## Run every invariant check against Postgres once (exit 1 on any failure)
 	uv run python -m services.reconciler --once
 
-plots:
-	@echo "[phase 8/9] 'make plots' will render benchmark charts into docs/images/."
+plots: ## Render benchmark charts into docs/images/
+	uv run python bench/plots.py
 
 clean: ## Remove caches
 	docker compose down -v

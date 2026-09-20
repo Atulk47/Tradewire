@@ -39,15 +39,16 @@ def _session(seed: int, n: int) -> list[SubmitCommand | CancelCommand]:
     recent: list[str] = []
     cmds: list[SubmitCommand | CancelCommand] = []
     for i in range(1, n + 1):
-        header = {"command_id": f"c{i}", "trace_id": "t", "ts_ns": i}
         if recent and rng.random() < 0.08:
-            cmds.append(CancelCommand(order_id=rng.choice(recent),
-                                      account_id=rng.choice(accounts), **header))
+            cmds.append(CancelCommand(
+                command_id=f"c{i}", trace_id="t", ts_ns=i,
+                order_id=rng.choice(recent), account_id=rng.choice(accounts)))
             continue
         cmds.append(SubmitCommand(
+            command_id=f"c{i}", trace_id="t", ts_ns=i,
             order_id=f"o{i}", account_id=rng.choice(accounts), side=rng.choice(list(Side)),
             order_type=OrderType.LIMIT, tif=TimeInForce.GTC, qty=rng.randint(1, 25),
-            price=rng.randrange(9800, 10200, TICK), **header))
+            price=rng.randrange(9800, 10200, TICK)))
         recent.append(f"o{i}")
         if len(recent) > 500:
             recent.pop(0)

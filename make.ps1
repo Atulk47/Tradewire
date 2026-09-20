@@ -25,11 +25,12 @@ switch ($Target) {
     "seed"      { uv run python -m scripts.seed }
     "seed-reset" { uv run python -m scripts.seed --reset }
     "topics"    { uv run python -m scripts.create_topics }
-    "demo"      { Write-Host "[phase 9] 'demo' not implemented yet." }
+    "demo"      { uv run python bench/demo.py }
+    "bench"     { uv run python -m bench.engine_throughput; uv run python -m bench.recovery_time }
     "reconcile" { uv run python -m services.reconciler --once }
     "replay"    { uv run python -m scripts.replay --verify }
-    "plots"     { Write-Host "[phase 8/9] 'plots' not implemented yet." }
+    "plots"     { uv run python bench/plots.py }
     default {
-        Write-Host "Tradewire (make.ps1). Targets: install up down restart logs ps lint fmt typecheck test cov seed demo reconcile replay plots"
+        Write-Host "Tradewire (make.ps1). Targets: install up down restart logs ps lint fmt typecheck test cov seed demo bench reconcile replay plots"
     }
 }
