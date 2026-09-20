@@ -49,6 +49,14 @@ Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
   orders and balances for the demo traders. Views are derived, so a Redis flush
   rebuilds from the log — verified on real infra, and the live WebSocket fan-out is
   tested end to end.
+- **Phase 8 — Reconciler, observability & chaos**: a reconciler service re-checks
+  invariants I1–I8 against Postgres every 30s (and `make reconcile` on demand),
+  exporting `reconciliation_failures_total`. A provisioned Grafana dashboard shows
+  API rate/latency, 429s, outbox lag, engine apply latency, trades/sec per symbol,
+  settlement lag, reconciliation failures and WebSocket connections; logs carry a
+  `trace_id` end to end. Chaos scripts (`kill_*`, `pause_postgres`,
+  `duplicate_trades`) each end by running the reconciler + replay check — verified
+  live: re-publishing every trade settles nothing twice and all invariants hold.
 
 ## Architecture (target)
 
