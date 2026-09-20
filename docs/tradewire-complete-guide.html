@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tradewire — The Complete Guide</title>
+<style>
+  :root{
+    --ink:#1a2330; --muted:#5b6b7d; --line:#dce3ea; --bg:#ffffff;
+    --accent:#2563c9; --accent2:#0e9f6e; --warn:#c0392b; --code-bg:#0f1720; --code-fg:#e6edf3;
+    --panel:#f5f8fb;
+  }
+  *{box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  html{font-size:14px;}
+  body{
+    font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.62; margin:0;
+  }
+  .page{max-width:920px; margin:0 auto; padding:0 26px;}
+  h1,h2,h3,h4{line-height:1.25; font-weight:700; color:var(--ink);}
+  h1{font-size:2.0rem; margin:2.4rem 0 .6rem; padding-bottom:.3rem; border-bottom:3px solid var(--accent);}
+  h2{font-size:1.5rem; margin:2.2rem 0 .5rem; padding-top:.4rem; border-top:1px solid var(--line);}
+  h3{font-size:1.18rem; margin:1.5rem 0 .35rem; color:#22303f;}
+  h4{font-size:1.02rem; margin:1.1rem 0 .3rem; color:#33475b;}
+  p{margin:.55rem 0;}
+  a{color:var(--accent); text-decoration:none;}
+  code{font-family:"Cascadia Code","Consolas",monospace; font-size:.86em;
+    background:#eef2f6; padding:1px 5px; border-radius:4px; color:#0b2340;}
+  pre{background:var(--code-bg); color:var(--code-fg); border-radius:8px; padding:12px 14px;
+    overflow-x:auto; font-family:"Cascadia Code","Consolas",monospace; font-size:.8rem; line-height:1.5;
+    margin:.7rem 0; white-space:pre-wrap; word-wrap:break-word;}
+  pre code{background:none; color:inherit; padding:0; font-size:1em;}
+  .kw{color:#79b8ff;} .st{color:#a5d6a3;} .cm{color:#8b98a6; font-style:italic;} .fn{color:#f0a868;}
+  blockquote{border-left:4px solid var(--accent); background:var(--panel); margin:.8rem 0;
+    padding:.5rem .9rem; color:#2c3e50; border-radius:0 6px 6px 0;}
+  .note{border-left:4px solid var(--accent2);}
+  .warn{border-left:4px solid var(--warn);}
+  table{border-collapse:collapse; width:100%; margin:.8rem 0; font-size:.86rem;}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top;}
+  th{background:var(--panel); font-weight:600;}
+  ul,ol{margin:.5rem 0 .5rem 0; padding-left:1.4rem;}
+  li{margin:.22rem 0;}
+  figure{margin:1rem 0; text-align:center;}
+  figcaption{font-size:.82rem; color:var(--muted); margin-top:.35rem;}
+  svg{max-width:100%; height:auto;}
+  .cover{height:960px; display:flex; flex-direction:column; justify-content:center; text-align:center;}
+  .cover h1{font-size:3.2rem; border:none; margin:.2rem 0;}
+  .cover .sub{font-size:1.3rem; color:var(--muted); margin:.4rem 0 1.4rem;}
+  .cover .meta{font-size:.95rem; color:var(--muted);}
+  .badge{display:inline-block; background:var(--panel); border:1px solid var(--line);
+    border-radius:20px; padding:3px 12px; margin:3px; font-size:.82rem; color:#33475b;}
+  .toc{columns:2; column-gap:34px; font-size:.9rem;}
+  .toc a{color:var(--ink);} .toc .l1{font-weight:700; margin-top:.5rem; display:block;}
+  .toc .l2{display:block; padding-left:14px; color:var(--muted);}
+  .lead{font-size:1.05rem; color:#33475b;}
+  .kv{display:grid; grid-template-columns:170px 1fr; gap:2px 14px; font-size:.9rem; margin:.6rem 0;}
+  .kv div:nth-child(odd){color:var(--muted);}
+  hr{border:none; border-top:1px solid var(--line); margin:1.6rem 0;}
+  @media print{
+    h1{break-after:avoid;} h2,h3,h4{break-after:avoid;} pre,table,figure,blockquote{break-inside:avoid;}
+    .pagebreak{break-before:page;} a{color:var(--ink);}
+    .page{max-width:100%; padding:0 6px;}
+  }
+  .pagebreak{break-before:page;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div style="font-size:1rem;letter-spacing:.3em;color:var(--accent);font-weight:600;">EVENT-SOURCED STOCK EXCHANGE</div>
+  <h1>Tradewire</h1>
+  <div class="sub">The Complete Guide — from first principles to every design decision</div>
+  <div style="margin:1rem 0;">
+    <span class="badge">Python 3.12</span><span class="badge">FastAPI</span><span class="badge">Apache Kafka</span>
+    <span class="badge">PostgreSQL</span><span class="badge">Redis</span><span class="badge">React</span>
+    <span class="badge">Prometheus + Grafana</span><span class="badge">Docker</span>
+  </div>
+  <div class="meta">
+    A production-grade trading platform built correctness-first.<br>
+    10 phases &middot; 85 tests &middot; 98% core coverage &middot; ~13,000 orders/sec matching core<br>
+    <br>This document is the single source of truth: read it to understand the project thoroughly.
+  </div>
+</section>
+
+<div class="pagebreak"></div>
+
+<!-- ============================== TOC ============================== -->
+<h1 id="toc">Table of contents</h1>
+<div class="toc">
+  <a class="l1" href="#part1">Part I — Trading, in plain English</a>
+  <a class="l2" href="#p1-exchange">What a stock exchange does</a>
+  <a class="l2" href="#p1-orders">Orders and the order book</a>
+  <a class="l2" href="#p1-matching">Matching, trades and price-time priority</a>
+  <a class="l2" href="#p1-settle">Clearing and settlement</a>
+  <a class="l2" href="#p1-lifecycle">The order lifecycle</a>
+
+  <a class="l1" href="#part2">Part II — What Tradewire is</a>
+  <a class="l2" href="#p2-pitch">The one-paragraph pitch</a>
+  <a class="l2" href="#p2-goals">Design goals</a>
+  <a class="l2" href="#p2-arch">The architecture at a glance</a>
+  <a class="l2" href="#p2-phases">How it was built (10 phases)</a>
+
+  <a class="l1" href="#part3">Part III — The technologies</a>
+  <a class="l2" href="#p3-eventsourcing">Event sourcing &amp; the log</a>
+  <a class="l2" href="#p3-kafka">Apache Kafka</a>
+  <a class="l2" href="#p3-postgres">PostgreSQL</a>
+  <a class="l2" href="#p3-redis">Redis</a>
+  <a class="l2" href="#p3-fastapi">Python &amp; FastAPI</a>
+  <a class="l2" href="#p3-react">React &amp; the web UI stack</a>
+  <a class="l2" href="#p3-ops">Prometheus, Grafana, Docker</a>
+  <a class="l2" href="#p3-devtools">uv, ruff, mypy, pytest</a>
+
+  <a class="l1" href="#part4">Part IV — Core concepts &amp; decisions</a>
+  <a class="l2" href="#p4-purecore">The pure, deterministic core</a>
+  <a class="l2" href="#p4-money">Integers-only money</a>
+  <a class="l2" href="#p4-ledger">Double-entry accounting</a>
+  <a class="l2" href="#p4-matching">The matching algorithm</a>
+  <a class="l2" href="#p4-idem">Idempotency</a>
+  <a class="l2" href="#p4-outbox">The transactional outbox</a>
+  <a class="l2" href="#p4-eos">Exactly-once vs at-least-once</a>
+  <a class="l2" href="#p4-recovery">Snapshots &amp; crash recovery</a>
+  <a class="l2" href="#p4-marketdata">Market-data projections</a>
+  <a class="l2" href="#p4-reconciler">The reconciler &amp; invariants</a>
+  <a class="l2" href="#p4-chaos">Chaos &amp; the bug it found</a>
+
+  <a class="l1" href="#part5">Part V — Service by service</a>
+  <a class="l2" href="#p5-api">Order API</a>
+  <a class="l2" href="#p5-relay">Outbox relay</a>
+  <a class="l2" href="#p5-engine">Matching-engine service</a>
+  <a class="l2" href="#p5-settlement">Settlement</a>
+  <a class="l2" href="#p5-projector">Projector</a>
+  <a class="l2" href="#p5-md">Market data &amp; WebSocket</a>
+  <a class="l2" href="#p5-reconciler">Reconciler</a>
+  <a class="l2" href="#p5-frontend">The React frontend</a>
+
+  <a class="l1" href="#part6">Part VI — Data model &amp; topics</a>
+  <a class="l1" href="#part7">Part VII — Correctness (I1–I10)</a>
+  <a class="l1" href="#part8">Part VIII — Testing</a>
+  <a class="l1" href="#part9">Part IX — Benchmarks</a>
+  <a class="l1" href="#part10">Part X — Running it</a>
+  <a class="l1" href="#part11">Part XI — Limitations &amp; future</a>
+  <a class="l1" href="#appendix">Appendix — glossary &amp; file map</a>
+</div>
+
+<div class="pagebreak"></div>
+
+<!-- ============================== PART I ============================== -->
+<h1 id="part1">Part I — Trading, in plain English</h1>
+<p class="lead">Before any code, it helps to understand the real-world thing Tradewire models: a
+stock exchange. If you already know order books and settlement, skim to Part II.</p>
+
+<h2 id="p1-exchange">What a stock exchange does</h2>
+<p>A <strong>stock exchange</strong> is a marketplace where people buy and sell shares of companies
+(and other instruments). Its job is to bring together <em>buyers</em> and <em>sellers</em> and match
+them fairly, then make sure the buyer really gets the shares and the seller really gets the money.</p>
+<p>Two people want opposite things: a buyer wants shares and is willing to pay up to some price; a
+seller has shares and wants at least some price. The exchange's core task is to find pairs whose
+prices are compatible and execute a <strong>trade</strong> between them. It must do this
+<strong>fairly</strong> (a clear, published rule for who trades first), <strong>quickly</strong> (modern
+venues match in microseconds), and <strong>correctly</strong> (never lose or duplicate money or shares).</p>
+<p>Tradewire is a faithful, small model of exactly this: a real matching engine, a real ledger that
+tracks who owns what, and the plumbing that keeps them consistent even when computers crash.</p>
+
+<h2 id="p1-orders">Orders and the order book</h2>
+<p>You interact with an exchange by submitting an <strong>order</strong>. The two most important kinds:</p>
+<ul>
+  <li><strong>Limit order</strong> — "buy 10 shares of INFY at ₹150 <em>or better</em>." It names a
+  worst-acceptable price. If nobody will trade at that price yet, the order <em>rests</em> on the book,
+  waiting.</li>
+  <li><strong>Market order</strong> — "buy 10 shares right now at whatever the best available price is."
+  It trades immediately against resting orders and never rests itself.</li>
+</ul>
+<p>A limit order also has a <strong>side</strong> (BUY or SELL), a <strong>quantity</strong>, and a
+<strong>time-in-force</strong> — GTC ("good till cancelled," rest until filled or cancelled) or IOC
+("immediate or cancel," take what you can now and cancel the rest).</p>
+<p>All the resting orders for one instrument live in the <strong>order book</strong>. It has two sides:</p>
+<ul>
+  <li><strong>Bids</strong> — buy orders, sorted highest price first (the most a buyer will pay).</li>
+  <li><strong>Asks</strong> (or offers) — sell orders, sorted lowest price first (the least a seller will take).</li>
+</ul>
+<p>The highest bid is the <strong>best bid</strong>; the lowest ask is the <strong>best ask</strong>; the
+gap between them is the <strong>spread</strong>. A book is never "crossed" — the best bid is always
+below the best ask, because the moment a buyer bids at or above the best ask, they <em>trade</em>
+instead of resting.</p>
+
+<figure>
+<svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI" font-size="13">
+  <rect x="0" y="0" width="620" height="300" fill="#f5f8fb" rx="8"/>
+  <text x="310" y="26" text-anchor="middle" font-weight="700" font-size="15">Order book for INFY</text>
+  <!-- asks -->
+  <text x="150" y="52" text-anchor="middle" fill="#c0392b" font-weight="600">ASKS (sellers)</text>
+  <rect x="60" y="62" width="180" height="22" fill="#fbe6e4"/><text x="70" y="78">₹151.00 &times; 40</text>
+  <rect x="60" y="86" width="130" height="22" fill="#f6cdc9"/><text x="70" y="102">₹150.50 &times; 20</text>
+  <rect x="60" y="110" width="90" height="22" fill="#eeb2ac"/><text x="70" y="126">₹150.05 &times; 10  &larr; best ask</text>
+  <!-- spread -->
+  <line x1="60" y1="150" x2="240" y2="150" stroke="#5b6b7d" stroke-dasharray="4 3"/>
+  <text x="250" y="154" fill="#5b6b7d">spread = ₹0.05</text>
+  <!-- bids -->
+  <rect x="60" y="168" width="100" height="22" fill="#c9ead2"/><text x="70" y="184">₹150.00 &times; 15  &larr; best bid</text>
+  <rect x="60" y="192" width="140" height="22" fill="#a8dbb6"/><text x="70" y="208">₹149.50 &times; 30</text>
+  <rect x="60" y="216" width="170" height="22" fill="#8ccf9f"/><text x="70" y="232">₹149.00 &times; 50</text>
+  <text x="150" y="258" text-anchor="middle" fill="#0e9f6e" font-weight="600">BIDS (buyers)</text>
+  <!-- annotation -->
+  <text x="330" y="90" fill="#33475b">Best ask ₹150.05 is the</text>
+  <text x="330" y="108" fill="#33475b">cheapest anyone will sell.</text>
+  <text x="330" y="184" fill="#33475b">Best bid ₹150.00 is the</text>
+  <text x="330" y="202" fill="#33475b">most anyone will pay.</text>
+  <text x="330" y="236" fill="#33475b">A BUY at ₹150.05+ trades</text>
+  <text x="330" y="254" fill="#33475b">against the best ask instantly.</text>
+</svg>
+<figcaption>An order book: asks above, bids below, sorted toward the spread in the middle.</figcaption>
+</figure>
+
+<h2 id="p1-matching">Matching, trades and price-time priority</h2>
+<p>When a new order arrives, the engine tries to <strong>match</strong> it against the opposite side.
+A BUY matches the best (lowest) ask while the ask's price is at or below the buy's limit; a SELL matches
+the best (highest) bid while it is at or above the sell's limit. Each match produces a
+<strong>trade</strong>: a quantity changes hands at a price.</p>
+<p>Who trades first when several orders could? The universal rule is <strong>price-time priority</strong>:</p>
+<ol>
+  <li><strong>Price first</strong> — better prices trade first (a buyer offering more, a seller asking less).</li>
+  <li><strong>Time second</strong> — at the same price, the order that arrived earlier trades first
+  (first-come-first-served, "FIFO").</li>
+</ol>
+<p>The <strong>trade price</strong> is the <em>resting</em> order's price (the one already on the book).
+The incoming order is the "aggressor" that crosses the spread; the resting order set the price, so it
+gets it. If the aggressor is bigger than the resting order it hits, it takes that whole order and
+continues to the next price level — a single order can produce several trades. Whatever is left of a
+limit order after matching <em>rests</em> (GTC) or is <em>cancelled</em> (IOC / market).</p>
+<blockquote class="note"><strong>Self-trade prevention.</strong> If your new order would match your <em>own</em>
+resting order (you'd be trading with yourself), the exchange cancels your resting order instead and
+continues. Tradewire uses a "cancel-oldest" policy.</blockquote>
+
+<h2 id="p1-settle">Clearing and settlement</h2>
+<p>Matching decides <em>that</em> a trade happened. <strong>Settlement</strong> makes it real: it moves
+cash from the buyer to the seller and shares from the seller to the buyer, and records the new
+balances. In real markets there is also <strong>clearing</strong> (a clearing house guarantees the
+trade and nets obligations); Tradewire models immediate settlement into a ledger.</p>
+<p>The key idea Tradewire takes seriously: money and shares must be <strong>conserved</strong>. Every
+rupee that leaves one account arrives in another; nothing is created or destroyed. The tool for
+guaranteeing this is <strong>double-entry accounting</strong> (Part IV): every movement is a balanced
+journal entry, and the sum of everything is always zero.</p>
+<p>Before you can even place a buy order, the exchange <strong>reserves</strong> (holds) enough cash so
+you can't spend money you don't have; a sell order holds the shares. This is why an order can be
+rejected for "insufficient funds" up front, and why a cancelled order returns its hold.</p>
+
+<h2 id="p1-lifecycle">The order lifecycle</h2>
+<p>Putting it together, here is the journey of one order — the backbone of the entire system:</p>
+<ol>
+  <li><strong>Placement.</strong> A client sends an order to the API. Funds are held; the order is recorded.</li>
+  <li><strong>Matching.</strong> The engine pairs it with resting orders, producing trades (or it rests).</li>
+  <li><strong>Settlement.</strong> Each trade moves cash and shares in the ledger.</li>
+  <li><strong>Projection &amp; market data.</strong> The order's status updates; the book, trade tape and
+  candles update; clients see it live.</li>
+</ol>
+<p>Everything in Parts II–V exists to make this lifecycle <em>fast</em>, <em>observable</em>, and above
+all <em>correct under failure</em> — when networks drop messages, when a service crashes mid-trade, when
+the same message is delivered twice.</p>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART II ============================== -->
+<h1 id="part2">Part II — What Tradewire is</h1>
+
+<h2 id="p2-pitch">The one-paragraph pitch</h2>
+<p class="lead">Tradewire is a small but production-grade, <strong>event-sourced</strong> stock exchange.
+Clients place orders over a REST API; a per-symbol matching engine pairs them with price-time
+priority; trades settle into a double-entry ledger; and live market data streams to browsers over
+WebSocket. Every state change is a Kafka event, so the entire exchange can be rebuilt exactly by
+replaying its history.</p>
+<p>The defining property is <strong>correctness first</strong>: no money or shares are ever created,
+lost, or double-counted — even under crashes, retries, and duplicate delivery. That guarantee is not a
+slogan; it is enforced by ten checked invariants, property-based tests, replay tests, an independent
+reconciler, and chaos scripts that deliberately break things and verify nothing was lost.</p>
+
+<h2 id="p2-goals">Design goals</h2>
+<div class="kv">
+  <div>Correctness first</div><div>Money is never created or lost, even under crashes/retries/duplicates. Enforced by invariants I1–I10 (Part VII).</div>
+  <div>Integers only</div><div>Cash is integer <strong>paise</strong> (₹1 = 100 paise); quantities are integer shares. Floats are forbidden in the money path.</div>
+  <div>Pure core</div><div><code>core/</code> (matching, ledger, money, events) is plain Python with no I/O — deterministic, trivial to test and explain. All side effects live in <code>services/</code>.</div>
+  <div>Deterministic engine</div><div>The same command sequence always yields the same events and per-symbol sequence numbers. No randomness, no wall clock in matching. This is what makes replay and recovery possible.</div>
+  <div>Ledger is truth</div><div>Balances are a derived projection; the authoritative record is the set of double-entry postings, which always sum to zero per asset.</div>
+  <div>Observable</div><div>Every service exposes <code>/healthz</code> and <code>/metrics</code>; structured JSON logs carry a <code>trace_id</code> from the API request all the way to settlement.</div>
+</div>
+
+<h2 id="p2-arch">The architecture at a glance</h2>
+<p>Tradewire is a set of small, single-purpose services connected by a <strong>Kafka event log</strong>.
+Postgres is the authoritative store for the ledger and read projections; Redis holds fast market-data
+views. Each service is either <em>pure</em> (the matching core) or an <em>idempotent consumer</em>
+(safe to feed the same message twice).</p>
+
+<figure>
+<svg viewBox="0 0 860 430" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI" font-size="12.5">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6b7d"/>
+    </marker>
+  </defs>
+  <style>
+    .box{fill:#ffffff;stroke:#2563c9;stroke-width:1.5;rx:8;}
+    .store{fill:#eef4ff;stroke:#2563c9;stroke-width:1.5;}
+    .kfk{fill:#fff4e6;stroke:#e67e22;stroke-width:1.5;}
+    .lbl{fill:#1a2330;font-weight:600;}
+    .flow{stroke:#5b6b7d;stroke-width:1.4;fill:none;marker-end:url(#arr);}
+    .t{fill:#5b6b7d;font-size:10.5px;}
+  </style>
+  <!-- client -->
+  <rect class="box" x="20" y="20" width="120" height="42" rx="8"/><text class="lbl" x="80" y="46" text-anchor="middle">Client / React UI</text>
+  <!-- API -->
+  <rect class="box" x="20" y="120" width="120" height="42" rx="8"/><text class="lbl" x="80" y="146" text-anchor="middle">Order API</text>
+  <!-- Postgres -->
+  <rect class="store" x="20" y="230" width="120" height="42" rx="8"/><text class="lbl" x="80" y="256" text-anchor="middle">PostgreSQL</text>
+  <!-- relay -->
+  <rect class="box" x="190" y="230" width="110" height="42" rx="8"/><text class="lbl" x="245" y="256" text-anchor="middle">Outbox relay</text>
+  <!-- kafka -->
+  <rect class="kfk" x="350" y="120" width="120" height="180" rx="8"/><text class="lbl" x="410" y="150" text-anchor="middle">Kafka log</text>
+  <text class="t" x="410" y="180" text-anchor="middle">orders.commands</text>
+  <text class="t" x="410" y="205" text-anchor="middle">orders.events</text>
+  <text class="t" x="410" y="230" text-anchor="middle">trades</text>
+  <text class="t" x="410" y="255" text-anchor="middle">settlement.events</text>
+  <!-- engine -->
+  <rect class="box" x="520" y="40" width="130" height="42" rx="8"/><text class="lbl" x="585" y="66" text-anchor="middle">Matching engine</text>
+  <!-- settlement -->
+  <rect class="box" x="520" y="120" width="130" height="42" rx="8"/><text class="lbl" x="585" y="146" text-anchor="middle">Settlement</text>
+  <!-- projector -->
+  <rect class="box" x="520" y="190" width="130" height="42" rx="8"/><text class="lbl" x="585" y="216" text-anchor="middle">Projector</text>
+  <!-- market data -->
+  <rect class="box" x="520" y="260" width="130" height="42" rx="8"/><text class="lbl" x="585" y="286" text-anchor="middle">Market data</text>
+  <!-- redis -->
+  <rect class="store" x="700" y="260" width="110" height="42" rx="8"/><text class="lbl" x="755" y="286" text-anchor="middle">Redis</text>
+  <!-- reconciler -->
+  <rect class="box" x="20" y="330" width="120" height="42" rx="8"/><text class="lbl" x="80" y="356" text-anchor="middle">Reconciler</text>
+
+  <!-- flows -->
+  <path class="flow" d="M80,62 L80,120"/><text class="t" x="86" y="95">REST</text>
+  <path class="flow" d="M80,162 L80,230"/><text class="t" x="86" y="200">order+outbox, 1 txn</text>
+  <path class="flow" d="M140,251 L190,251"/>
+  <path class="flow" d="M300,246 L350,210"/><text class="t" x="300" y="240">commands</text>
+  <path class="flow" d="M470,170 L520,80"/><text class="t" x="474" y="120">consume</text>
+  <path class="flow" d="M585,82 L585,120" transform="translate(0,0)"/>
+  <path class="flow" d="M520,61 C420,20 380,60 410,120"/><text class="t" x="430" y="40">events / trades</text>
+  <path class="flow" d="M470,215 L520,146"/>
+  <path class="flow" d="M470,225 L520,211"/>
+  <path class="flow" d="M470,255 L520,281"/>
+  <path class="flow" d="M585,162 L585,190" opacity="0"/>
+  <path class="flow" d="M520,141 C300,120 180,180 140,251"/><text class="t" x="250" y="150">postings</text>
+  <path class="flow" d="M650,286 L700,286"/>
+  <path class="flow" d="M700,281 C400,340 200,60 140,120" opacity="0"/>
+  <path class="flow" d="M585,302 C540,360 300,60 140,40" opacity="0"/>
+  <path class="flow" d="M700,275 C760,120 200,20 140,60"/><text class="t" x="600" y="330">WebSocket &rarr; UI</text>
+  <path class="flow" d="M80,330 L80,272"/>
+</svg>
+<figcaption>The order flows left→right through Kafka; settlement and the projector write back to Postgres;
+market data pushes to Redis and the UI; the reconciler independently audits Postgres.</figcaption>
+</figure>
+
+<h2 id="p2-phases">How it was built — ten phases</h2>
+<p>Tradewire was built one phase at a time, each ending in a working, tested, committed system. This
+discipline (finish a phase, make its acceptance checks pass, commit, then move on) is why every layer
+is independently verifiable.</p>
+<table>
+  <tr><th>#</th><th>Phase</th><th>What it added</th></tr>
+  <tr><td>0</td><td>Foundations</td><td>Repo, tooling, CI, Docker Compose infra (Kafka, Postgres, Redis, Prometheus, Grafana).</td></tr>
+  <tr><td>1</td><td>Matching engine core</td><td>Pure price-time engine: limit/market/IOC/cancel, partial fills, self-trade prevention.</td></tr>
+  <tr><td>2</td><td>Ledger + database</td><td>Double-entry ledger, full Postgres schema, DB-enforced invariants, seed data.</td></tr>
+  <tr><td>3</td><td>Order API</td><td>FastAPI gateway: auth, rate limit, validation, idempotency, holds, order+outbox in one txn.</td></tr>
+  <tr><td>4</td><td>Relay + engine service</td><td>Outbox relay, exactly-once engine service, order-status projector.</td></tr>
+  <tr><td>5</td><td>Settlement</td><td>Trades → double-entry postings, exactly once; DLQ with backoff.</td></tr>
+  <tr><td>6</td><td>Snapshots &amp; recovery</td><td>Engine snapshots, restore-and-replay, the replay tool.</td></tr>
+  <tr><td>7</td><td>Market data + web UI</td><td>Redis views, WebSocket fan-out, the React trading UI.</td></tr>
+  <tr><td>8</td><td>Reconciler, observability, chaos</td><td>Independent invariant checks, Grafana dashboard, failure-injection scripts.</td></tr>
+  <tr><td>9</td><td>Benchmarks &amp; docs</td><td>Throughput/recovery benchmarks, the demo, and this documentation.</td></tr>
+</table>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART III ============================== -->
+<h1 id="part3">Part III — The technologies (and why each one)</h1>
+<p class="lead">This part introduces each technology from scratch — what it is, how it works, where it is
+normally used — and then exactly how Tradewire uses it. The theme throughout: each tool is chosen for a
+specific property that a correctness-first exchange needs.</p>
+
+<h2 id="p3-eventsourcing">Event sourcing &amp; the log (the central idea)</h2>
+<p>Most applications store <em>current state</em>: a row per order with its latest status, a balance
+column per account. <strong>Event sourcing</strong> flips this: it stores the <em>sequence of changes</em>
+— the events — as the source of truth, and treats current state as something you compute by replaying
+those events. "OrderAccepted," "TradeExecuted," "OrderFilled" — the log of these is the real history.</p>
+<p>Why do this for an exchange?</p>
+<ul>
+  <li><strong>Auditability.</strong> You have the exact, ordered history of everything that ever happened.</li>
+  <li><strong>Rebuildability.</strong> Any derived view (the order book, balances, a chart) can be
+  reconstructed by replaying the log — so a corrupted cache or a new projection is never a problem.</li>
+  <li><strong>Determinism &amp; recovery.</strong> If the engine is a deterministic function of the log,
+  a crashed engine can be recovered by replaying — and you can <em>prove</em> the recovery is exact by
+  diffing a replay against the live output.</li>
+</ul>
+<p>The log itself is <strong>Kafka</strong>. Postgres and Redis hold <em>projections</em> of the log
+optimized for their jobs (transactional ledger; fast reads). This is the
+<strong>CQRS</strong> pattern — Command Query Responsibility Segregation — the write side (commands →
+events) is separate from the read side (projections), joined only by the log.</p>
+
+<h2 id="p3-kafka">Apache Kafka — the durable, ordered event log</h2>
+<h4>What it is</h4>
+<p><strong>Kafka</strong> is a distributed <em>append-only log</em>. Producers append messages to named
+<strong>topics</strong>; consumers read them in order. Unlike a traditional message queue, Kafka
+<em>retains</em> messages (for a configured time or forever) and lets many independent consumers each
+read the whole stream at their own pace, tracking their position with an <strong>offset</strong>.</p>
+<h4>How it works (the parts that matter here)</h4>
+<ul>
+  <li><strong>Topics &amp; partitions.</strong> A topic is split into <strong>partitions</strong>; each
+  partition is a strictly ordered sequence. Order is guaranteed <em>within</em> a partition, not across
+  them. A message's <strong>key</strong> decides its partition (same key → same partition → same order).</li>
+  <li><strong>Consumer groups.</strong> Consumers in a group share the partitions of a topic (each
+  partition goes to one consumer in the group), so you scale by adding consumers. A different group
+  reading the same topic gets its own independent copy of the stream.</li>
+  <li><strong>Offsets &amp; committing.</strong> A consumer records how far it has read by
+  <em>committing</em> an offset. On restart it resumes from the committed offset — the basis of
+  at-least-once processing.</li>
+  <li><strong>Delivery semantics.</strong> Kafka can do <em>at-least-once</em> (retry until acked; may
+  duplicate), <em>at-most-once</em> (may lose), or, with transactions, <em>exactly-once</em> (produce
+  outputs and commit the input offset atomically).</li>
+</ul>
+<h4>Where it's normally used</h4>
+<p>Event streaming backbones: activity tracking, log aggregation, stream processing, and event-sourced
+systems exactly like this one. It is the de-facto standard for "a durable, replayable stream of events
+that many services react to."</p>
+<h4>How Tradewire uses it</h4>
+<ul>
+  <li><strong>The source of truth for the order flow.</strong> Topics <code>orders.commands</code>,
+  <code>orders.events</code>, <code>trades</code>, <code>settlement.events</code> carry the whole
+  lifecycle. Because the log is retained, the entire exchange is replayable.</li>
+  <li><strong>Keyed by symbol.</strong> Every order-flow message is keyed by the instrument symbol, so
+  all of one symbol's activity lands on <em>one</em> partition in order. This is what lets a single
+  engine own a symbol and match deterministically, while different symbols run in parallel on different
+  partitions — horizontal scale without giving up per-symbol ordering.</li>
+  <li><strong>Exactly-once in the engine.</strong> The engine uses a Kafka <em>transaction</em> to
+  produce its output events <em>and</em> commit the consumed offset atomically (Part IV), so a crash can
+  never leave events and progress out of sync.</li>
+  <li><strong>At-least-once everywhere else</strong>, made safe by idempotent consumers — simpler and
+  just as correct.</li>
+  <li><strong>Dead-letter queues</strong> (<code>*.dlq</code>) hold poison messages so one bad record
+  never blocks a stream.</li>
+</ul>
+<blockquote class="note">We run Kafka in <strong>KRaft mode</strong> (no ZooKeeper) as a single broker in
+Docker — enough to be faithful to the programming model while staying easy to run locally.</blockquote>
+
+<h2 id="p3-postgres">PostgreSQL — the authoritative transactional store</h2>
+<h4>What it is</h4>
+<p><strong>PostgreSQL</strong> is a mature relational database with strong
+<strong>ACID</strong> transactions (Atomic, Consistent, Isolated, Durable). A transaction groups several
+writes so they all commit together or not at all, and constraints (CHECK, UNIQUE, triggers) let the
+database itself enforce rules no application bug can bypass.</p>
+<h4>Where it's normally used</h4>
+<p>Anywhere correctness and complex queries matter: financial systems, orders/inventory, user data —
+the default "system of record" for most applications.</p>
+<h4>How Tradewire uses it</h4>
+<ul>
+  <li><strong>The ledger &amp; balances</strong> — the authoritative record of who owns what. Double-entry
+  postings and derived balances live here.</li>
+  <li><strong>Transactions as the correctness glue.</strong> The API writes an order <em>and</em> its
+  outbox row in <em>one</em> transaction, so they can never diverge (the outbox pattern). Settlement
+  posts a journal, draws down holds, records <code>processed_events</code>, and writes an outbox row all
+  in one transaction.</li>
+  <li><strong>The database enforces invariants.</strong> A deferred trigger rejects any journal whose
+  postings don't sum to zero (I1); a CHECK constraint forbids negative balances (I3); a UNIQUE
+  constraint on <code>trade_id</code> makes double-settlement impossible (I7). These are guarantees the
+  application literally cannot violate.</li>
+  <li><strong>Row locking for work distribution.</strong> The outbox relay claims work with
+  <code>SELECT … FOR UPDATE SKIP LOCKED</code> so many relays can share the load without stepping on
+  each other.</li>
+</ul>
+<blockquote class="warn"><strong>A bug this design caught.</strong> Balances were updated with a
+read-modify-write (<code>balance.amount += x</code>). Under concurrent writers that <em>loses updates</em>.
+The fix was an atomic <code>UPDATE balances SET amount = amount + :delta</code>. The reconciler found it;
+Part IV tells the full story.</blockquote>
+
+<h2 id="p3-redis">Redis — the fast, in-memory view store</h2>
+<h4>What it is</h4>
+<p><strong>Redis</strong> is an in-memory data-structure store — strings, hashes, lists, sorted sets —
+with microsecond access and built-in <strong>publish/subscribe</strong> messaging. Because it's in
+memory, it's extremely fast but not the place for data you can't afford to lose.</p>
+<h4>Where it's normally used</h4>
+<p>Caching, session stores, rate limiters, leaderboards (sorted sets), and real-time fan-out (pub/sub).</p>
+<h4>How Tradewire uses it</h4>
+<ul>
+  <li><strong>Market-data views</strong>, all <em>derived</em> from the Kafka log so they can be
+  rebuilt at any time: <code>book:{symbol}</code> (a hash of top-of-book depth),
+  <code>trades:{symbol}</code> (a capped list — the trade tape), <code>candles:{symbol}:1m</code> (a
+  sorted set of 1-minute OHLCV bars), and <code>md:last:{symbol}</code> (the last trade price, which the
+  API reads to price market orders).</li>
+  <li><strong>Pub/sub fan-out.</strong> The market-data consumer publishes each change to a
+  <code>md:{symbol}</code> channel; every WebSocket server subscribes and relays to its browser clients,
+  so any number of WebSocket instances can serve any number of clients.</li>
+  <li><strong>The rate limiter.</strong> The API's token-bucket rate limit runs as an atomic Redis Lua
+  script, so two requests can never both spend the last token.</li>
+  <li><strong>"Flush and rebuild works."</strong> Because every Redis view is a fold of the log, the
+  market-data service clears and rebuilds them from offset 0 on startup — losing Redis is a non-event.</li>
+</ul>
+
+<h2 id="p3-fastapi">Python &amp; FastAPI — the services and the API gateway</h2>
+<h4>What they are</h4>
+<p><strong>Python 3.12</strong> is the implementation language — chosen for clarity (the point of this
+project is to be <em>explainable</em>). <strong>FastAPI</strong> is a modern async web framework: you
+declare endpoints as typed functions, and it handles validation, JSON, and OpenAPI docs. "Async" means
+one process can handle many in-flight requests by switching between them while they wait on I/O.</p>
+<h4>How Tradewire uses them</h4>
+<ul>
+  <li>The <strong>Order API</strong> is a FastAPI app: authentication, rate limiting, validation,
+  idempotency, fund holds, and the order+outbox transaction all live in typed endpoint handlers.</li>
+  <li>The <strong>market-data app</strong> is a second FastAPI app serving REST snapshots and the
+  <code>/ws</code> WebSocket.</li>
+  <li>The worker services (relay, engine, settlement, projector, reconciler) are plain Python processes
+  built on the same shared helpers.</li>
+  <li><strong>Full type hints + <code>mypy</code>.</strong> The pure core is type-checked strictly, so
+  whole classes of bugs are caught before running.</li>
+</ul>
+
+<h2 id="p3-react">React &amp; the web UI stack (Vite + TypeScript)</h2>
+<h4>What they are</h4>
+<p><strong>React</strong> builds user interfaces from <em>components</em> — functions that take data and
+return what to render — and re-renders efficiently when the data changes. <strong>TypeScript</strong>
+adds static types to JavaScript. <strong>Vite</strong> is the dev server and build tool that makes the
+whole thing fast to develop.</p>
+<h4>How Tradewire uses them</h4>
+<p>A single-page trading UI: a symbol picker, an account selector for the demo traders, a live
+order-book ladder, a trade tape, an SVG candlestick chart, an order-entry form (with an auto-generated
+idempotency key), open orders with cancel buttons, and balances. It loads REST snapshots for the
+initial view, then subscribes over WebSocket for live updates — the standard "snapshot + stream"
+pattern for real-time UIs.</p>
+
+<h2 id="p3-ops">Prometheus, Grafana &amp; Docker — running and watching it</h2>
+<ul>
+  <li><strong>Prometheus</strong> is a metrics database that periodically <em>scrapes</em> a
+  <code>/metrics</code> endpoint on each service and stores time series (counters, histograms). It answers
+  "what is the request rate / p99 latency / outbox lag right now?"</li>
+  <li><strong>Grafana</strong> turns those series into dashboards. Tradewire ships a provisioned
+  dashboard with panels for API rate/latency, 429s, outbox lag, engine apply latency, trades/sec,
+  settlement lag, reconciliation failures, and WebSocket connections.</li>
+  <li><strong>Docker &amp; Docker Compose</strong> package every service into a container and wire the
+  whole stack — twelve services — so <code>make up</code> starts the entire exchange with one command.</li>
+</ul>
+
+<h2 id="p3-devtools">uv, ruff, mypy, pytest — the development toolchain</h2>
+<div class="kv">
+  <div>uv</div><div>An extremely fast Python package manager and runner; provisions the exact Python 3.12 environment from a lockfile.</div>
+  <div>ruff</div><div>A fast linter/formatter; keeps the whole codebase consistent and catches common mistakes.</div>
+  <div>mypy</div><div>A static type checker; runs strict on the pure core.</div>
+  <div>pytest</div><div>The test runner. Four layers: unit, property-based (Hypothesis), integration (Testcontainers), and replay.</div>
+  <div>Hypothesis</div><div>Property-based testing: it <em>generates</em> thousands of random command sequences and checks invariants hold after every step, finding edge cases a human wouldn't write.</div>
+  <div>Testcontainers</div><div>Spins up real Kafka/Postgres/Redis in Docker for integration tests, so tests run against the real thing, not mocks.</div>
+</div>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART IV ============================== -->
+<h1 id="part4">Part IV — Core concepts &amp; design decisions</h1>
+<p class="lead">This is the heart of the project: the specific techniques that make an exchange correct
+under failure, why each was chosen, and exactly how Tradewire implements it. Each is also recorded as a
+short Architecture Decision Record (ADR) in the repo.</p>
+
+<h2 id="p4-purecore">The pure, deterministic core</h2>
+<p>Everything in <code>core/</code> — money, orders, the order book, the matching engine, the ledger
+rules, event definitions, snapshots — is <strong>plain Python with no I/O</strong>. No database, no
+network, no clock, no randomness. This is a deliberate architectural boundary: side effects live only in
+<code>services/</code>.</p>
+<p>Two payoffs:</p>
+<ul>
+  <li><strong>Testability.</strong> Pure functions are trivial to test — feed inputs, assert outputs. The
+  core has 98% line coverage and property-based tests over thousands of random sequences.</li>
+  <li><strong>Determinism.</strong> Because matching never reads a clock or a random number, the same
+  commands always produce the same trades and the same per-symbol sequence numbers. This single property
+  is what makes replay, snapshots, and provable crash recovery possible (later in this Part).</li>
+</ul>
+
+<h2 id="p4-money">Integers-only money</h2>
+<p>Floating-point numbers cannot represent most decimal fractions exactly (<code>0.1 + 0.2 ≠ 0.3</code>),
+so using floats for money silently loses fractions of a cent — unacceptable in a ledger. Tradewire uses
+<strong>integers everywhere</strong>: cash is integer <strong>paise</strong> (₹1 = 100 paise), quantities
+are integer shares. Prices are in paise and must be a multiple of the instrument's tick size. Floats are
+banned from the money path. This makes every sum exact and every comparison unambiguous.</p>
+
+<h2 id="p4-ledger">Double-entry accounting</h2>
+<p>How do you guarantee money is never created or lost? You use the same technique banks have used for
+centuries: <strong>double-entry bookkeeping</strong>. Every movement is a <strong>journal entry</strong>
+made of <strong>postings</strong> that <em>sum to zero per asset</em>. Money isn't "subtracted here and
+added there" by two independent writes that could disagree — it's one balanced entry that is all-or-nothing.</p>
+<p>Tradewire models accounts as <code>(owner, asset, kind)</code> where <em>kind</em> is
+<code>AVAILABLE</code>, <code>HELD</code>, or <code>EXCHANGE</code> (the funding counterparty, allowed to
+go negative). A balance is just the sum of an account's postings. Because every journal is zero-sum, the
+total of every asset across the whole system is always zero — nothing created, nothing lost.</p>
+<p>The pure ledger builds balanced entries; here is a fund reservation (a hold) and a trade settlement:</p>
+<pre><code><span class="cm"># core/ledger.py — pure: builds balanced journal entries, no database</span>
+<span class="kw">def</span> <span class="fn">reserve</span>(account, asset, amount):
+    <span class="cm"># Place a hold: move AVAILABLE -&gt; HELD for the account.</span>
+    <span class="kw">return</span> _entry(JournalKind.HOLD, [
+        Posting(LedgerRef(account, asset, LedgerKind.AVAILABLE), -amount),
+        Posting(LedgerRef(account, asset, LedgerKind.HELD),      +amount),
+    ])   <span class="cm"># the two postings sum to zero -&gt; validate_balanced() passes (invariant I1)</span>
+
+<span class="kw">def</span> <span class="fn">settle_trade</span>(*, trade_id, symbol, qty, trade_price, buyer, seller, buyer_cash_held):
+    trade_cash = trade_price * qty
+    excess     = buyer_cash_held - trade_cash          <span class="cm"># buyer bid higher than the print</span>
+    <span class="kw">return</span> _entry(JournalKind.TRADE_SETTLEMENT, [
+        Posting(LedgerRef(buyer,  <span class="st">"INR"</span>, HELD),      -buyer_cash_held),  <span class="cm"># buyer's held cash leaves</span>
+        Posting(LedgerRef(seller, <span class="st">"INR"</span>, AVAILABLE), +trade_cash),       <span class="cm"># seller paid the trade value</span>
+        Posting(LedgerRef(buyer,  <span class="st">"INR"</span>, AVAILABLE), +excess),           <span class="cm"># buyer's over-bid returned</span>
+        Posting(LedgerRef(seller, symbol, HELD),      -qty),               <span class="cm"># seller's held shares leave</span>
+        Posting(LedgerRef(buyer,  symbol, AVAILABLE), +qty),               <span class="cm"># buyer receives the shares</span>
+    ], trade_id=trade_id)   <span class="cm"># cash postings sum to 0; share postings sum to 0</span>
+</code></pre>
+<p>The database <em>persists</em> these entries and, crucially, <em>enforces</em> the rules: a deferred
+trigger rejects any entry that doesn't balance (I1), and a CHECK rejects negative balances (I3). The
+"insufficient funds" error is not application logic — it is the database refusing to let AVAILABLE go
+negative when you try to reserve too much.</p>
+
+<h2 id="p4-matching">The matching algorithm — deep dive</h2>
+<p>The matching engine is the beating heart. It maintains an <strong>order book</strong> per symbol and,
+for each incoming command, produces a deterministic list of events. Let's build up how it works.</p>
+
+<h3>The data structure</h3>
+<p>The book must answer two questions fast: "what is the best price on each side?" (for matching) and
+"remove this specific order" (for cancels). Tradewire uses two cooperating structures per side:</p>
+<ul>
+  <li>A <strong>sorted map of price → level</strong> (a <code>SortedDict</code>), giving O(log n) access
+  to the best price.</li>
+  <li>Each <strong>level</strong> is a <strong>FIFO doubly-linked list</strong> of resting orders, so
+  within a price the oldest trades first (time priority).</li>
+  <li>A single <strong>dict of order_id → node</strong>, so any order can be cancelled in O(1) by
+  unlinking it — no scan.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI" font-size="12">
+  <rect x="0" y="0" width="640" height="220" fill="#f5f8fb" rx="8"/>
+  <text x="20" y="28" font-weight="700">ASKS — SortedDict(price → FIFO level)</text>
+  <!-- price nodes -->
+  <rect x="20" y="42" width="70" height="30" fill="#fbe6e4" stroke="#c0392b"/><text x="30" y="62">15005</text>
+  <rect x="20" y="80" width="70" height="30" fill="#fbe6e4" stroke="#c0392b"/><text x="30" y="100">15010</text>
+  <!-- FIFO for 15005 -->
+  <rect x="120" y="42" width="90" height="30" fill="#fff" stroke="#5b6b7d"/><text x="128" y="62">A: qty 10</text>
+  <rect x="230" y="42" width="90" height="30" fill="#fff" stroke="#5b6b7d"/><text x="238" y="62">B: qty 5</text>
+  <line x1="210" y1="57" x2="230" y2="57" stroke="#5b6b7d" marker-end="url(#arr)"/>
+  <text x="330" y="62" fill="#5b6b7d">head → tail (oldest first)</text>
+  <line x1="90" y1="57" x2="120" y2="57" stroke="#5b6b7d" marker-end="url(#arr)"/>
+  <!-- FIFO for 15010 -->
+  <rect x="120" y="80" width="90" height="30" fill="#fff" stroke="#5b6b7d"/><text x="128" y="100">C: qty 8</text>
+  <line x1="90" y1="95" x2="120" y2="95" stroke="#5b6b7d" marker-end="url(#arr)"/>
+  <!-- index -->
+  <text x="20" y="150" font-weight="700">index: order_id → node  (O(1) cancel)</text>
+  <rect x="20" y="160" width="380" height="30" fill="#eef4ff" stroke="#2563c9"/>
+  <text x="30" y="180">"A"→•   "B"→•   "C"→•   … unlink in O(1)</text>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b7d"/></marker></defs>
+</svg>
+<figcaption>The order book: a sorted price map, a FIFO queue per price level, and an id→node index for O(1) cancels.</figcaption>
+</figure>
+
+<h3>The matching loop</h3>
+<p>When a limit or market order arrives, the engine repeatedly takes the best opposite order and trades
+against it while the prices cross. The trade price is always the <em>resting</em> (maker's) price. Here
+is the core loop, lightly trimmed:</p>
+<pre><code><span class="cm"># core/matching.py — the aggressor eats the best opposite orders while prices cross</span>
+<span class="kw">while</span> remaining &gt; 0:
+    maker = self.book.best_ask() <span class="kw">if</span> cmd.side <span class="kw">is</span> Side.BUY <span class="kw">else</span> self.book.best_bid()
+    <span class="kw">if</span> maker <span class="kw">is</span> <span class="kw">None</span>:
+        <span class="kw">break</span>                                  <span class="cm"># nothing left on the other side</span>
+    <span class="kw">if</span> cmd.side <span class="kw">is</span> Side.BUY  <span class="kw">and</span> maker.price &gt; limit: <span class="kw">break</span>   <span class="cm"># too expensive to cross</span>
+    <span class="kw">if</span> cmd.side <span class="kw">is</span> Side.SELL <span class="kw">and</span> maker.price &lt; limit: <span class="kw">break</span>
+
+    <span class="kw">if</span> maker.account_id == cmd.account_id:      <span class="cm"># self-trade prevention</span>
+        self.book.remove(maker.order_id)         <span class="cm"># cancel our own resting order, keep going</span>
+        actions.append(_SelfTradeCancel(maker, maker.remaining))
+        <span class="kw">continue</span>
+
+    trade_qty   = min(remaining, maker.remaining)
+    trade_price = maker.price                     <span class="cm"># the RESTING order sets the price</span>
+    self.book.reduce_front(maker, trade_qty, trade_price)
+    remaining  -= trade_qty
+    self.last_trade_price = trade_price
+    actions.append(_Trade(maker, trade_qty, trade_price))
+</code></pre>
+<p>After the loop, the engine emits events <strong>in a fixed order</strong> (this order is itself a
+documented decision so replay is byte-identical): first <code>OrderAccepted</code>; then, per fill, a
+<code>TradeExecuted</code> followed by the maker's new status; then the aggressor's terminal status
+(<code>OrderFilled</code>, or <code>OrderPartiallyFilled</code> if it rests, or <code>OrderCancelled</code>
+for an IOC/market remainder). Every event gets the next per-symbol <strong>sequence</strong> number, and
+its id is derived from <code>(symbol, sequence)</code> — never random — so a replay produces identical ids.</p>
+<blockquote class="note"><strong>Market orders</strong> never rest. A market buy is priced at a "collar"
+(last trade + a few %) so it can't run away, and it needs a reference price (the last trade) to compute
+that collar — which is why <code>md:last:{symbol}</code> in Redis closes the loop back to the API.</blockquote>
+
+<h2 id="p4-idem">Idempotency — making "place order" safe to retry</h2>
+<p><strong>The problem:</strong> a client sends "place order," the network drops the <em>response</em>, and
+the client retries. Without care, that's two orders. <strong>Idempotency</strong> means an operation can
+be repeated with the same effect as doing it once.</p>
+<p>Tradewire requires an <code>Idempotency-Key</code> header. In the <em>same transaction</em> that creates
+the order, it records the key with a hash of the request body:</p>
+<ul>
+  <li>Same key + same body → return the <em>stored</em> response (a replay); no second order.</li>
+  <li>Same key + <em>different</em> body → reject with 422 (the key was reused for something else).</li>
+  <li>New key → insert it, and write the response back into the row before committing.</li>
+</ul>
+<p>Because the idempotency record and the order are in one transaction, they can't disagree. This is the
+first of several layers of "safe to repeat" that run the length of the pipeline (the relay may
+re-publish; the engine dedups; settlement dedups) — each stage assumes the one before it might repeat.</p>
+
+<h2 id="p4-outbox">The transactional outbox — never lose an event</h2>
+<p><strong>The problem:</strong> the API must do two things when an order is placed — write it to the
+database <em>and</em> publish a command to Kafka. But Postgres and Kafka are two different systems with no
+shared transaction. If you write to the DB then publish, and the process crashes in between, you have an
+order with no event (it will never be matched). If you publish then write, a crash leaves an event with
+no order.</p>
+<p><strong>The solution — the outbox pattern:</strong> don't publish to Kafka from the API at all. Instead,
+in the <em>same</em> database transaction as the order, write a row to an <code>outbox</code> table
+describing the message. A separate process — the <strong>relay</strong> — reads the outbox and publishes
+to Kafka, marking rows as sent. Because the order and the outbox row share one transaction, they commit
+together or not at all. If the API crashes after commit, the event is safely in the outbox and the relay
+ships it on recovery.</p>
+
+<figure>
+<svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI" font-size="12">
+  <rect x="0" y="0" width="720" height="210" fill="#f5f8fb" rx="8"/>
+  <rect x="20" y="70" width="120" height="44" fill="#fff" stroke="#2563c9" rx="8"/><text x="80" y="97" text-anchor="middle" font-weight="600">Order API</text>
+  <!-- one txn box -->
+  <rect x="180" y="30" width="180" height="150" fill="#eef4ff" stroke="#2563c9" stroke-dasharray="5 4" rx="8"/>
+  <text x="270" y="50" text-anchor="middle" font-weight="700" fill="#2563c9">ONE Postgres txn</text>
+  <rect x="200" y="60" width="140" height="30" fill="#fff" stroke="#5b6b7d"/><text x="210" y="80">reserve funds (hold)</text>
+  <rect x="200" y="98" width="140" height="30" fill="#fff" stroke="#5b6b7d"/><text x="210" y="118">insert orders row</text>
+  <rect x="200" y="136" width="140" height="30" fill="#fff" stroke="#5b6b7d"/><text x="210" y="156">insert outbox row</text>
+  <!-- relay -->
+  <rect x="410" y="120" width="120" height="44" fill="#fff" stroke="#2563c9" rx="8"/><text x="470" y="147" text-anchor="middle" font-weight="600">Outbox relay</text>
+  <!-- kafka -->
+  <rect x="580" y="120" width="120" height="44" fill="#fff4e6" stroke="#e67e22" rx="8"/><text x="640" y="147" text-anchor="middle" font-weight="600">Kafka</text>
+  <line x1="140" y1="92" x2="180" y2="92" stroke="#5b6b7d" marker-end="url(#arr)"/>
+  <line x1="360" y1="151" x2="410" y2="145" stroke="#5b6b7d" marker-end="url(#arr)"/>
+  <text x="360" y="140" fill="#5b6b7d" font-size="10.5">SELECT … FOR UPDATE SKIP LOCKED</text>
+  <line x1="530" y1="142" x2="580" y2="142" stroke="#5b6b7d" marker-end="url(#arr)"/>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b7d"/></marker></defs>
+</svg>
+<figcaption>Order and outbox commit atomically; the relay ships the outbox to Kafka afterwards. The DB, not Kafka, is the sync point.</figcaption>
+</figure>
+
+<p>The relay claims work with <code>SELECT … FOR UPDATE SKIP LOCKED</code> so several relays can share the
+load; it publishes with an idempotent producer, waits for the broker acks, and only <em>then</em> marks
+rows published. A crash between "publish" and "mark" re-publishes on restart — so delivery is
+<strong>at-least-once</strong>. Duplicates are fine because the engine deduplicates (next section).</p>
+
+<h2 id="p4-eos">Exactly-once vs at-least-once (and idempotent consumers)</h2>
+<p>Distributed systems face a fundamental choice per message: <strong>at-most-once</strong> (never retry —
+may lose), <strong>at-least-once</strong> (retry until acked — may duplicate), or
+<strong>exactly-once</strong> (harder, needs transactions). Tradewire uses each where it fits:</p>
+
+<h4>Exactly-once where the sequence must never diverge: the engine</h4>
+<p>The engine reads a command, matches it, and must produce output events <em>and</em> record that it
+consumed the command — atomically. If it produced events but crashed before committing the offset, on
+restart it would re-read the command and produce the events <em>again</em> (duplicate trades, a broken
+sequence). Kafka's <strong>read-process-write transaction</strong> solves this: the produced events and
+the consumed offset commit in <em>one</em> Kafka transaction.</p>
+<pre><code><span class="cm"># services/engine/engine_runner.py — exactly-once processing of one command</span>
+self._producer.begin_transaction()
+<span class="kw">try</span>:
+    <span class="kw">if</span> command.command_id <span class="kw">in</span> self._seen[symbol]:   <span class="cm"># a relay re-publish? skip it</span>
+        engine_commands_total.labels(<span class="st">"duplicate"</span>).inc()
+    <span class="kw">else</span>:
+        events = engine.apply(command)                 <span class="cm"># pure, deterministic</span>
+        <span class="kw">for</span> ev <span class="kw">in</span> events:
+            topic, key, value = serialize_event(ev)
+            self._producer.produce(topic, key=key, value=value)
+        self._seen[symbol].add(command.command_id)
+    <span class="cm"># commit the produced events AND the consumed offset in ONE Kafka transaction:</span>
+    tp = TopicPartition(msg.topic(), partition, offset + 1)
+    self._producer.send_offsets_to_transaction(tp, self._consumer.consumer_group_metadata())
+    self._producer.commit_transaction()
+<span class="kw">except</span> Exception:
+    self._producer.abort_transaction()                 <span class="cm"># nothing partial is ever visible</span>
+    <span class="kw">raise</span>
+</code></pre>
+<p>A duplicate <em>command</em> (from the at-least-once relay) is caught by the in-memory
+<code>_seen</code> set keyed by <code>command_id</code>. Consumers downstream read only
+<em>committed</em> records, so they never see the output of an aborted attempt.</p>
+
+<h4>At-least-once + idempotent everywhere else: simpler, just as safe</h4>
+<p>The relay, settlement, projector, and market-data consumers are all at-least-once, made safe by being
+<strong>idempotent</strong>:</p>
+<ul>
+  <li><strong>Settlement</strong> records each event id in a <code>processed_events</code> table and the
+  settlement journal carries a UNIQUE <code>trade_id</code>. A redelivered trade is recognised and
+  skipped; even if it weren't, the UNIQUE constraint makes a second settlement impossible (I7).</li>
+  <li><strong>The projector</strong> writes <em>absolute</em> values (it sets <code>filled_qty</code>, never
+  adds), so replaying an event changes nothing, and it commits the Kafka offset only <em>after</em> the DB
+  commit.</li>
+  <li><strong>Market data</strong> views are derived and rebuilt from the log, so re-processing is
+  inherently safe.</li>
+</ul>
+<blockquote class="note"><strong>The principle:</strong> exactly-once is expensive, so use it only where the
+<em>ordering itself</em> must be perfect (the engine). Everywhere else, at-least-once delivery plus an
+idempotent consumer gives the same guarantee more simply.</blockquote>
+
+<h2 id="p4-recovery">Snapshots &amp; crash recovery — restarting a killed engine</h2>
+<p>Because the engine is deterministic, a crashed engine can rebuild its order book by <em>replaying</em>
+the command log. But replaying from the beginning of time is too slow after millions of commands. The
+answer is <strong>snapshots</strong>: every N commands per symbol, the engine serializes its state (the
+resting book, the sequence counter, the dedup set) to the <code>engine_snapshots</code> table, tagged
+with the Kafka offset it corresponds to. Recovery restores the latest snapshot and replays only the tail.</p>
+
+<h3>The subtle part: don't double-publish on recovery</h3>
+<p>When the engine restarts, Kafka resumes it at the last <em>committed</em> offset — but the fresh
+process's book is empty, so it must first rebuild. It restores the latest snapshot (state at offset
+<code>S</code>) and replays commands from <code>S</code> up to the committed offset <code>C</code>. Those
+in-between commands' events were <em>already published</em> before the crash, so re-publishing them would
+create duplicate trades. The rule: commands below the committed offset are <strong>replayed silently</strong>
+(applied to rebuild the book, producing nothing); only commands at or beyond <code>C</code> produce events.</p>
+
+<figure>
+<svg viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI" font-size="12">
+  <rect x="0" y="0" width="720" height="190" fill="#f5f8fb" rx="8"/>
+  <text x="20" y="28" font-weight="700">The command log for one partition</text>
+  <!-- log bar -->
+  <rect x="20" y="50" width="680" height="34" fill="#fff" stroke="#5b6b7d"/>
+  <line x1="260" y1="50" x2="260" y2="84" stroke="#2563c9" stroke-width="2"/>
+  <line x1="500" y1="50" x2="500" y2="84" stroke="#c0392b" stroke-width="2"/>
+  <text x="90" y="72" fill="#5b6b7d">…already snapshotted…</text>
+  <text x="270" y="72" fill="#2563c9">S = snapshot offset</text>
+  <text x="510" y="72" fill="#c0392b">C = committed offset</text>
+  <!-- segments -->
+  <rect x="260" y="110" width="240" height="30" fill="#fff4e6" stroke="#e67e22"/><text x="280" y="130">replay silently (no produce)</text>
+  <rect x="500" y="110" width="200" height="30" fill="#e8f6ee" stroke="#0e9f6e"/><text x="516" y="130">process &amp; produce</text>
+  <text x="20" y="128" fill="#5b6b7d">restore snapshot →</text>
+  <text x="20" y="168" fill="#5b6b7d">Result: the book is rebuilt to C, then new commands emit fresh events — zero lost or duplicated trades.</text>
+</svg>
+<figcaption>Recovery restores the snapshot at S, silently replays S→C to rebuild the book, then resumes producing at C.</figcaption>
+</figure>
+
+<p>How well does it work? A benchmark restores a snapshot and replays the gap: a <strong>10,000-command
+interval replays in ~0.34 seconds</strong> (~30,000 commands/sec) from a 64 KB snapshot. And it's
+<em>proven</em>, not just fast: an integration test kills the engine mid-load, restarts it, and verifies
+the published events are gap-free and identical to a from-scratch replay — <strong>zero lost or
+duplicated trades</strong>. The <code>make replay</code> tool does the same audit against the live log.</p>
+
+<h2 id="p4-marketdata">Market-data projections &amp; the WebSocket fan-out</h2>
+<p>Browsers need the live book, trade tape, and candles, plus per-account balance updates. The
+market-data service <em>folds</em> the event streams into Redis views (Part III) and publishes each change
+to a Redis pub/sub channel. The <code>/ws</code> WebSocket server is a stateless relay: a client subscribes
+to a symbol (and, after sending its API key, to its private balance channel); the server subscribes to the
+matching Redis channels and forwards messages. Because the fan-out goes through Redis pub/sub, you can run
+any number of WebSocket servers.</p>
+<p><strong>Backpressure:</strong> a slow browser can't be allowed to make the server buffer without
+bound, so each connection has a bounded queue (1,000 messages); on overflow the socket is closed with
+code 1013 ("try again later") and the client reconnects and re-snapshots. Each message carries the event
+sequence, so a client that detects a gap refetches the REST snapshot — a dropped pub/sub message
+self-heals.</p>
+
+<h2 id="p4-reconciler">The reconciler &amp; the ten invariants</h2>
+<p>Constraints stop bad writes at the door, but a bug, a manual fix, or a migration could still drift the
+data. So Tradewire runs an <strong>independent reconciler</strong> that recomputes the invariants from the
+committed database every 30 seconds (and on demand via <code>make reconcile</code>). Each invariant is one
+SQL query that returns the <em>offending rows</em>; an empty result means it holds. It's the same idea as a
+bank reconciling its ledgers rather than trusting the application.</p>
+<p>The ten invariants (Part VII lists them in full) cover: journals balance (I1), asset supply is conserved
+(I2), no negative balances (I3), balances equal the sum of postings (I4), holds cover open orders (I5),
+fills never exceed quantity (I6), each trade settles once (I7), the book never rests crossed (I8), replay
+is byte-identical (I9), and the sequence is gap-free (I10). The reconciler checks I1–I8 against Postgres;
+I9–I10 (properties of the Kafka log) are covered by the replay tests.</p>
+
+<h2 id="p4-chaos">Chaos engineering — and the real bug it found</h2>
+<p>A claim like "kill any service under load and recover with no lost trades" is worthless unless it's
+<em>tested</em>. Chaos scripts inject failures and then verify: <code>kill_engine/settlement/relay.sh</code>
+SIGKILL a container repeatedly; <code>pause_postgres.sh</code> freezes the database; and
+<code>duplicate_trades.py</code> re-publishes trades. Each ends by running the reconciler and the replay
+check, failing loudly if any invariant broke.</p>
+<blockquote class="warn"><strong>The bug the reconciler caught (a highlight of the whole project).</strong>
+The very first time the reconciler ran under chaos load, it flagged I4 (a balance no longer equalled the
+sum of its postings) and I2, off by a fixed 75,075 paise. The cause was a classic <strong>lost update</strong>:
+posting a journal did <code>balance.amount += delta</code> — a read-modify-write. When the API placed a hold
+on a trader while settlement posted a trade on the <em>same</em> balance, both read the old value and one
+write clobbered the other. It never showed in the low-load tests; the concurrency of chaos load surfaced it
+in seconds.</blockquote>
+<p>The fix was to make the update <strong>atomic</strong> — let the database do the read-and-write in one
+locked step:</p>
+<pre><code><span class="cm"># shared/ledger_repo.py — BEFORE (lost-update bug):</span>
+balance = session.get(Balance, account_id)
+balance.amount += posting.amount        <span class="cm"># read in Python, write back — two txns can collide</span>
+
+<span class="cm"># AFTER (atomic in-place increment — concurrent posters serialise on the row):</span>
+session.execute(
+    update(Balance).where(Balance.ledger_account_id == account_id)
+    .values(amount=Balance.amount + posting.amount))   <span class="cm"># UPDATE … SET amount = amount + :delta</span>
+</code></pre>
+<p>After the fix, <strong>614 concurrent trades plus an engine kill leave all eight invariants holding</strong>.
+This is the entire point of the correctness machinery, demonstrated for real: an independent witness turned a
+silent money bug into an immediate, localized alert, and the fix was verified under load.</p>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART V ============================== -->
+<h1 id="part5">Part V — Service by service</h1>
+<p class="lead">Each service is small and does one job. Here is what each consumes, produces, and
+guarantees, with the key file to open.</p>
+
+<h2 id="p5-api">Order API — <code>services/api/</code></h2>
+<p><strong>Job:</strong> the front door. Authenticate, rate-limit, validate, hold funds, and record the
+order + outbox in one transaction.</p>
+<ul>
+  <li><strong>Auth:</strong> a Bearer API key, hashed (SHA-256) and matched against the <code>accounts</code>
+  table. Three demo traders (alice/bob/carol) are seeded.</li>
+  <li><strong>Rate limiting:</strong> a Redis token-bucket (50/sec, burst 100) implemented as an atomic Lua
+  script, returning 429 when exceeded.</li>
+  <li><strong>Validation:</strong> limit orders need a positive, tick-aligned price; market orders must not
+  carry a price; unknown symbols are rejected. Errors are RFC 7807 <em>problem-details</em> JSON.</li>
+  <li><strong>The transactional core</strong> (<code>orders_service.place_order</code>): idempotency check →
+  fund hold via the ledger → <code>orders</code> row → <code>outbox</code> row, all in one transaction, then
+  write the response into the idempotency row and commit.</li>
+  <li><strong>Reads:</strong> order status, open orders, and balances. It also reads <code>md:last</code> from
+  Redis to price a market buy's collar.</li>
+</ul>
+
+<h2 id="p5-relay">Outbox relay — <code>services/outbox_relay/</code></h2>
+<p><strong>Job:</strong> ship outbox rows to Kafka. Polls unpublished rows with <code>FOR UPDATE SKIP
+LOCKED</code> (so many relays share the load), produces each with an idempotent producer, waits for acks,
+then marks them published. At-least-once; duplicates are deduped downstream. Exposes <code>outbox_lag_rows</code>
+and <code>outbox_oldest_unpublished_seconds</code> gauges so you can see if it falls behind.</p>
+
+<h2 id="p5-engine">Matching-engine service — <code>services/engine/</code></h2>
+<p><strong>Job:</strong> wrap the pure <code>core.matching.MatchingEngine</code> with Kafka. Consumes
+<code>orders.commands</code>, runs one engine per symbol, and produces <code>orders.events</code> /
+<code>trades</code> in a read-process-write transaction (exactly-once, Part IV). Snapshots every 10,000
+commands per symbol and, on restart, restores + replays (recovery, Part IV). Deduplicates repeated commands
+by <code>command_id</code>.</p>
+
+<h2 id="p5-settlement">Settlement — <code>services/settlement/</code></h2>
+<p><strong>Job:</strong> turn trades into money movements. For each <code>TradeExecuted</code>, in one DB
+transaction: record it in <code>processed_events</code> (skip duplicates → I7), post the double-entry
+<code>TRADE_SETTLEMENT</code> journal (buyer's held cash → seller, excess returned, seller's held shares →
+buyer), draw both holds down, and write a <code>TradeSettled</code> event to the outbox. It also consumes
+<code>OrderCancelled</code> / <code>OrderRejected</code> to release the remaining hold. The Kafka offset is
+committed only <em>after</em> the DB commit; a message that fails five times goes to the DLQ with
+exponential backoff.</p>
+
+<h2 id="p5-projector">Projector — <code>services/projector/</code></h2>
+<p><strong>Job:</strong> keep the <code>orders</code> table's <code>status</code> and <code>filled_qty</code>
+current so the API's reads reflect matching. Consumes <code>orders.events</code> and writes
+<em>absolute</em> values (idempotent), committing the offset only after the DB commit.</p>
+
+<h2 id="p5-md">Market data &amp; WebSocket — <code>services/marketdata/</code></h2>
+<p><strong>Job:</strong> build the Redis views and stream them. A synchronous consumer folds
+<code>orders.events</code> into a per-symbol book projection (it looks up an order's price/side once from the
+DB when it first rests) and folds <code>trades</code> into the tape, 1-minute candles, and last price,
+publishing every change to pub/sub. An async FastAPI app serves REST snapshots and the <code>/ws</code>
+WebSocket (Part IV). On startup it clears its keys and rebuilds from offset 0, so a Redis flush recovers.</p>
+
+<h2 id="p5-reconciler">Reconciler — <code>services/reconciler/</code></h2>
+<p><strong>Job:</strong> the independent auditor. Every 30 seconds it runs one SQL query per invariant
+(I1–I8) against Postgres, logging the exact offending rows and incrementing
+<code>reconciliation_failures_total</code> on any failure. <code>make reconcile</code> runs it once and exits
+non-zero if anything is broken, so the chaos scripts and CI can gate on it.</p>
+
+<h2 id="p5-frontend">The React frontend — <code>web/</code></h2>
+<p><strong>Job:</strong> a live, clickable trading screen. Its data flow is the canonical "snapshot + stream":</p>
+<ol>
+  <li>On selecting a symbol, it fetches REST snapshots (book, trades, candles) from the market-data service
+  and the account's balances + open orders from the API.</li>
+  <li>It opens a WebSocket to <code>/ws</code>, subscribes to the symbol, and authenticates with the account's
+  API key for the private balance channel.</li>
+  <li>Incoming messages update React state: a <code>book</code> message replaces the ladder; a
+  <code>trade</code> prepends to the tape and updates the candle; a <code>balance</code> nudge triggers a
+  balance refetch. Each message's sequence is checked; a gap triggers a snapshot refetch.</li>
+</ol>
+<pre><code><span class="cm">// web/src/App.tsx — the live update loop (trimmed)</span>
+ws.onmessage = (e) =&gt; {
+  <span class="kw">const</span> m = JSON.parse(e.data);
+  <span class="kw">if</span> (m.type === <span class="st">"book"</span>)   setBook(m.data);
+  <span class="kw">else if</span> (m.type === <span class="st">"trade"</span>)  setTrades((t) =&gt; [m.data, ...t].slice(0, 200));
+  <span class="kw">else if</span> (m.type === <span class="st">"candle"</span>) setCandles((cs) =&gt; mergeCandle(cs, m.data));
+  <span class="kw">else if</span> (m.type === <span class="st">"balance"</span>) loadAccount();          <span class="cm">// private channel → refetch balances</span>
+  <span class="kw">if</span> (m.seq &gt; lastSeq.current + 1) loadMarket();            <span class="cm">// gap detected → resnapshot</span>
+};</code></pre>
+<p>The components — order-book ladder, trade tape, an SVG candlestick chart, the order form (which
+auto-generates an idempotency key per submit), open orders with cancel buttons, and balances — are plain
+presentational React. A Vite dev-server proxy routes <code>/api</code> to the Order API and
+<code>/md</code> + <code>/ws</code> to market data, so the browser talks to one origin.</p>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART VI ============================== -->
+<h1 id="part6">Part VI — Data model &amp; topics</h1>
+
+<h2>Postgres schema (the important tables)</h2>
+<table>
+  <tr><th>Table</th><th>Purpose</th></tr>
+  <tr><td><code>accounts</code></td><td>Traders; API-key hash for auth.</td></tr>
+  <tr><td><code>instruments</code></td><td>Tradable symbols and their tick size.</td></tr>
+  <tr><td><code>idempotency_keys</code></td><td>Per-account request key + body hash + stored response (safe retries).</td></tr>
+  <tr><td><code>orders</code></td><td>The order projection: side, type, price, qty, filled_qty, status.</td></tr>
+  <tr><td><code>holds</code></td><td>Reserved funds/shares per order; <code>amount_remaining</code> drawn down as it fills.</td></tr>
+  <tr><td><code>outbox</code></td><td>Messages to publish to Kafka, written in the order's transaction.</td></tr>
+  <tr><td><code>ledger_accounts</code></td><td>The <code>(owner, asset, kind)</code> accounts.</td></tr>
+  <tr><td><code>journal_entries</code></td><td>One row per movement; UNIQUE <code>trade_id</code> for settlements (I7).</td></tr>
+  <tr><td><code>postings</code></td><td>The signed amounts of a journal entry (must sum to zero — I1).</td></tr>
+  <tr><td><code>balances</code></td><td>Derived balance per ledger account; CHECK forbids negative (I3).</td></tr>
+  <tr><td><code>processed_events</code></td><td>Dedup log per consumer (settlement idempotency — I7).</td></tr>
+  <tr><td><code>engine_snapshots</code></td><td>Serialized engine state + partition/offset for recovery.</td></tr>
+</table>
+<p>Two rules are enforced by the database itself: a deferred trigger checks postings sum to zero per asset
+(I1), and a CHECK forbids negative AVAILABLE/HELD balances (I3). These cannot be bypassed by any application
+bug.</p>
+
+<h2>Kafka topics</h2>
+<table>
+  <tr><th>Topic</th><th>Key</th><th>Retention</th><th>Producer → consumer</th></tr>
+  <tr><td><code>orders.commands</code></td><td>symbol</td><td>infinite</td><td>relay → engine</td></tr>
+  <tr><td><code>orders.events</code></td><td>symbol</td><td>infinite</td><td>engine → projector, market data</td></tr>
+  <tr><td><code>trades</code></td><td>symbol</td><td>infinite</td><td>engine → settlement, market data</td></tr>
+  <tr><td><code>settlement.events</code></td><td>account</td><td>7 days</td><td>settlement → market data</td></tr>
+  <tr><td><code>*.dlq</code></td><td>source key</td><td>30 days</td><td>poison messages, quarantined</td></tr>
+</table>
+<p>Keying the order-flow topics by <strong>symbol</strong> is the single most important data-modelling
+decision: it puts all of one symbol's activity on one ordered partition, enabling deterministic per-symbol
+matching while scaling across symbols. <code>settlement.events</code> is keyed by <em>account</em> because
+its consumer (market data) fans balance updates to a specific trader.</p>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART VII ============================== -->
+<h1 id="part7">Part VII — Correctness: the ten invariants</h1>
+<p class="lead">These properties hold at all times. Each is checked in more than one place, so a bug would
+have to defeat several independent guards to slip through.</p>
+<table>
+  <tr><th>#</th><th>Invariant</th><th>How it's guaranteed</th></tr>
+  <tr><td>I1</td><td>Postings in every journal sum to zero per asset</td><td>Deferred DB trigger + reconciler + <code>validate_balanced()</code> in the pure ledger</td></tr>
+  <tr><td>I2</td><td>Asset supply is conserved (only deposits change it)</td><td>Follows from I1; reconciler + property tests</td></tr>
+  <tr><td>I3</td><td>No AVAILABLE/HELD balance ever goes negative</td><td>DB CHECK constraint + reconciler (this is how "insufficient funds" is enforced)</td></tr>
+  <tr><td>I4</td><td>A balance equals the sum of its postings</td><td>Atomic increments (no lost updates) + reconciler</td></tr>
+  <tr><td>I5</td><td>An open order's hold covers what it can still consume</td><td>Reconciler</td></tr>
+  <tr><td>I6</td><td><code>filled_qty</code> never exceeds <code>qty</code></td><td>Engine assertion + property tests</td></tr>
+  <tr><td>I7</td><td>Each trade is settled exactly once</td><td>UNIQUE <code>trade_id</code> + <code>processed_events</code> + reconciler</td></tr>
+  <tr><td>I8</td><td>The book never rests crossed (best bid &lt; best ask)</td><td>Engine assertion + property tests + reconciler</td></tr>
+  <tr><td>I9</td><td>Replay from offset 0 is byte-identical</td><td>Replay tests + <code>make replay --verify</code></td></tr>
+  <tr><td>I10</td><td>Per-symbol sequence is gap-free and strictly increasing</td><td>Replay tests + market-data consumer</td></tr>
+</table>
+<p>The layering is the point: I1, I3, and I7 are enforced by the <em>database</em> (a trigger, a CHECK, a
+UNIQUE constraint) — application bugs can't violate them. I6 and I8 are asserted by the <em>engine</em> and
+fuzzed by property tests. I9 and I10 are proven by <em>replay</em>. And the reconciler independently
+re-derives I1–I8 from committed state, catching any drift the other guards missed — which is exactly how it
+found the lost-update bug.</p>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART VIII ============================== -->
+<h1 id="part8">Part VIII — Testing strategy</h1>
+<p class="lead">Four layers, each catching a different class of problem. 85 tests in total, 98% line
+coverage on the pure core.</p>
+<table>
+  <tr><th>Layer</th><th>Where</th><th>What it catches</th></tr>
+  <tr><td><strong>Unit</strong></td><td><code>tests/unit/</code></td><td>Every matching rule, ledger posting, validation, the rate limiter — fast, pure.</td></tr>
+  <tr><td><strong>Property</strong></td><td><code>tests/property/</code></td><td>Hypothesis generates random command sequences and asserts I2/I3/I6/I8 and determinism after <em>every</em> step — finds edge cases humans don't write.</td></tr>
+  <tr><td><strong>Integration</strong></td><td><code>tests/integration/</code></td><td>Real Kafka/Postgres/Redis via Testcontainers: order → settled balance end to end, idempotent retries, duplicate delivery, crash recovery, the WebSocket fan-out, the reconciler.</td></tr>
+  <tr><td><strong>Replay</strong></td><td><code>tests/replay/</code></td><td>A 100,000-command session rebuilt from offset 0 and from a snapshot must be byte-identical (I9), with a gap-free sequence (I10).</td></tr>
+</table>
+<p>Beyond automated tests, the <strong>chaos scripts</strong> (Part IV) are the operational proof of
+resilience: they kill and pause services under load and then run the reconciler + replay check. The headline
+demonstration — 614 concurrent trades plus an engine kill, all invariants holding — came from exactly this.</p>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART IX ============================== -->
+<h1 id="part9">Part IX — Benchmarks &amp; results</h1>
+<p class="lead">Measured on a Windows 11 dev laptop (Intel, Docker Desktop / WSL2). The methodology matters:
+some numbers are a property of the code (measured in-process) and some of the deployment (measured against
+the container) — reported separately and honestly.</p>
+<table>
+  <tr><th>Metric</th><th>Result</th><th>How measured</th></tr>
+  <tr><td>Matching-engine throughput</td><td><strong>~13,000 orders/sec</strong></td><td>1,000,000 single-symbol orders, pure core in-process</td></tr>
+  <tr><td>Engine apply latency</td><td><strong>p50 25 µs · p99 332 µs</strong></td><td>same run</td></tr>
+  <tr><td>Crash recovery (replay)</td><td><strong>~0.34 s</strong> for a 10,000-command interval (~30k/sec)</td><td>restore snapshot + replay, in-process</td></tr>
+  <tr><td>Order API latency</td><td><strong>~80 ms</strong> for one order</td><td>sequential requests against the containerized API</td></tr>
+  <tr><td>Correctness</td><td><strong>85 tests</strong> green · <strong>98%</strong> core coverage · all invariants hold under chaos</td><td><code>make test</code>, <code>make cov</code>, <code>make reconcile</code></td></tr>
+</table>
+<figure><img src="images/engine_throughput.png" alt="engine throughput" style="max-width:520px;"></figure>
+<figure><img src="images/recovery_time.png" alt="recovery time" style="max-width:520px;"></figure>
+<blockquote class="note">The engine and recovery numbers are <em>in-process</em>, so they are properties of
+the code and reproducible anywhere. End-to-end throughput is <em>intentionally rate-limited</em> at the API
+(50/sec per account) and, on a single-worker dev container, is I/O-bound on Docker Desktop's volume rather
+than by the design — it scales out with more API workers and instances. Numbers are reported honestly for
+the machine used, with the reasons, rather than as a suspiciously round headline.</blockquote>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART X ============================== -->
+<h1 id="part10">Part X — Running it</h1>
+<pre><code><span class="cm"># start the whole exchange (infra + all services; init migrates, seeds, creates topics)</span>
+make up
+
+<span class="cm"># run three bots trading for 60 seconds — watch it live</span>
+make demo
+
+<span class="cm"># the web UI, and the Grafana dashboard (admin/admin)</span>
+<span class="cm">#   UI:      http://localhost:5173   (cd web &amp;&amp; npm install &amp;&amp; npm run dev)</span>
+<span class="cm">#   Grafana: http://localhost:3000</span>
+
+<span class="cm"># prove every invariant holds right now</span>
+make reconcile
+
+<span class="cm"># rebuild the event stream from offset 0 and diff it against the live log (I9)</span>
+make replay
+
+<span class="cm"># tests, coverage, benchmarks, charts</span>
+make test ; make cov ; make bench ; make plots</code></pre>
+<blockquote class="note"><strong>Dev-environment notes (Windows).</strong> Because the repo lives under
+OneDrive, its files are "Files On-Demand" reparse points that Docker's BuildKit can't read — build the
+images once with the legacy builder (<code>DOCKER_BUILDKIT=0 docker build …</code>) then
+<code>docker compose up -d --no-build</code>. Also, this Docker Desktop does not reliably restart a
+<code>docker kill</code>ed container, so the chaos scripts restart the service explicitly.</blockquote>
+
+<div class="pagebreak"></div>
+<!-- ============================== PART XI ============================== -->
+<h1 id="part11">Part XI — Limitations &amp; future work (stated honestly)</h1>
+<ul>
+  <li><strong>Single region, single broker/DB</strong> in the dev stack; production needs replication and
+  multi-AZ.</li>
+  <li><strong>Python matching engine</strong> — fast enough to explain and test (~13k/sec), but a Rust/PyO3
+  core would be an order of magnitude faster (a listed stretch goal).</li>
+  <li><strong>No opening auction or stop orders;</strong> market orders are IOC-like.</li>
+  <li><strong>Simplified risk</strong> — fund holds only, no position limits or pre-trade risk checks.</li>
+  <li><strong>End-to-end throughput on the dev container is I/O-bound</strong> on Docker Desktop and a single
+  API worker; the design scales out, but the measured local number is not the design ceiling.</li>
+  <li><strong>Market-buy hold price for multi-level partial fills</strong> is recovered heuristically
+  (documented in ADR 0014).</li>
+</ul>
+<p>How each would be addressed is spelled out in the <em>interview guide</em> — the point is that the
+limitations are known and named, not hidden.</p>
+
+<div class="pagebreak"></div>
+<!-- ============================== APPENDIX ============================== -->
+<h1 id="appendix">Appendix</h1>
+
+<h2>Glossary</h2>
+<div class="kv">
+  <div>Order book</div><div>All resting orders for a symbol, bids and asks sorted toward the spread.</div>
+  <div>Aggressor / maker</div><div>The incoming order that crosses the spread / the resting order it hits.</div>
+  <div>Price-time priority</div><div>Better prices trade first; ties broken by arrival time (FIFO).</div>
+  <div>Hold</div><div>Funds/shares reserved when an order is placed so you can't over-spend.</div>
+  <div>Double-entry</div><div>Every movement is balanced postings that sum to zero; nothing created or lost.</div>
+  <div>Paise</div><div>The integer money unit (₹1 = 100 paise); floats are banned from the money path.</div>
+  <div>Event sourcing</div><div>Store the sequence of changes as truth; derive current state by replay.</div>
+  <div>Idempotent</div><div>Safe to repeat: doing it twice has the same effect as once.</div>
+  <div>Outbox pattern</div><div>Write the message to the DB in the same txn as the data, publish it later.</div>
+  <div>Exactly-once</div><div>Produce outputs and commit the input offset atomically (Kafka transaction).</div>
+  <div>Snapshot</div><div>A periodic checkpoint of engine state + log offset, so recovery replays only the tail.</div>
+  <div>Reconciler</div><div>An independent auditor that re-derives the invariants from the database.</div>
+  <div>DLQ</div><div>Dead-letter queue: where poison messages are quarantined after retries.</div>
+  <div>Projection</div><div>A read-optimized view (order status, book, candles) folded from the event log.</div>
+</div>
+
+<h2>Repository map</h2>
+<table>
+  <tr><th>Path</th><th>Contents</th></tr>
+  <tr><td><code>core/</code></td><td>Pure domain: money, orders, orderbook, matching, ledger, events, snapshot.</td></tr>
+  <tr><td><code>services/</code></td><td>api, outbox_relay, engine, settlement, projector, marketdata, reconciler.</td></tr>
+  <tr><td><code>shared/</code></td><td>Kafka/DB/Redis/logging/metrics helpers, wire format, ledger repo.</td></tr>
+  <tr><td><code>web/</code></td><td>React + Vite + TypeScript trading UI.</td></tr>
+  <tr><td><code>migrations/</code></td><td>Alembic database migrations.</td></tr>
+  <tr><td><code>infra/</code></td><td>Prometheus config + Grafana provisioning and dashboard.</td></tr>
+  <tr><td><code>tests/</code></td><td>unit · property · integration · replay.</td></tr>
+  <tr><td><code>bench/</code></td><td>Benchmarks, the demo bots, and the plot renderer.</td></tr>
+  <tr><td><code>chaos/</code></td><td>Failure-injection scripts + the reconciler/replay verifier.</td></tr>
+  <tr><td><code>docs/</code></td><td>SPEC, architecture, ADRs (<code>decisions/</code>), per-phase learning notes, the interview guide, and this document.</td></tr>
+</table>
+
+<h2>Architecture Decision Records</h2>
+<p>Every non-obvious choice is a short ADR in <code>docs/decisions/</code>. The 22 records cover, among
+others: deterministic cheap event ids (0004), database-enforced ledger invariants (0005), idempotent
+transactional intake (0007), the token-bucket rate limit (0008), the exactly-once engine (0009), outbox
+delivery (0010), exactly-once settlement (0012), the DLQ backoff (0013), engine snapshots (0015),
+restore-and-replay recovery (0016), derived market-data views (0017), the WebSocket fan-out (0019), the
+SQL reconciler (0020), chaos gated by the reconciler (0021), and atomic balance increments (0022 — the
+lost-update fix).</p>
+
+<hr>
+<p style="text-align:center; color:#5b6b7d; font-size:.85rem;">
+Tradewire — an event-sourced stock exchange built correctness-first.<br>
+This guide accompanies the repository; see <code>docs/interview-guide.md</code> for the pitch and Q&amp;A,
+and <code>docs/learning/</code> for the per-phase teaching notes.
+</p>
+
+</div>
+</body>
+</html>
