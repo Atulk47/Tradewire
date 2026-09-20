@@ -101,8 +101,8 @@ replay: ## Rebuild engine state from orders.commands (offset 0); --verify diffs 
 demo:
 	@echo "[phase 9] 'make demo' will run three trading bots for 60 seconds."
 
-reconcile:
-	@echo "[phase 8] 'make reconcile' will run all invariant checks against Postgres."
+reconcile: ## Run every invariant check against Postgres once (exit 1 on any failure)
+	uv run python -m services.reconciler --once
 
 plots:
 	@echo "[phase 8/9] 'make plots' will render benchmark charts into docs/images/."

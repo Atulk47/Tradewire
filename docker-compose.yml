@@ -180,6 +180,12 @@ services:
     container_name: tradewire-settlement
     command: ["uv", "run", "python", "-m", "services.settlement"]
 
+  # --- Reconciler (Phase 8): checks invariants against Postgres every 30s ---
+  reconciler:
+    <<: *app
+    container_name: tradewire-reconciler
+    command: ["uv", "run", "python", "-m", "services.reconciler"]
+
   # --- Market data: REST snapshots + WebSocket (Phase 7) ---
   marketdata:
     <<: *app

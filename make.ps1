@@ -26,7 +26,7 @@ switch ($Target) {
     "seed-reset" { uv run python -m scripts.seed --reset }
     "topics"    { uv run python -m scripts.create_topics }
     "demo"      { Write-Host "[phase 9] 'demo' not implemented yet." }
-    "reconcile" { Write-Host "[phase 8] 'reconcile' not implemented yet." }
+    "reconcile" { uv run python -m services.reconciler --once }
     "replay"    { uv run python -m scripts.replay --verify }
     "plots"     { Write-Host "[phase 8/9] 'plots' not implemented yet." }
     default {
