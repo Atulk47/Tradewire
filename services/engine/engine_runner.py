@@ -26,6 +26,7 @@ from prometheus_client import Counter, Gauge, Histogram
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from core.events import EventType
 from core.matching import MatchingEngine
 from core.snapshot import dump_state, load_state
 from shared.codec import json_loads, parse_command, serialize_event
@@ -40,6 +41,7 @@ engine_apply_seconds = Histogram("engine_apply_seconds", "Time to apply one comm
 engine_book_depth = Gauge("engine_book_depth", "Resting orders in the book", ["symbol"])
 engine_commands_total = Counter("engine_commands_total", "Commands processed", ["result"])
 engine_events_total = Counter("engine_events_total", "Events produced")
+engine_trades_total = Counter("engine_trades_total", "Trades produced", ["symbol"])
 engine_snapshots_total = Counter("engine_snapshots_total", "Snapshots written", ["symbol"])
 engine_recovery_replayed = Counter("engine_recovery_replayed", "Commands replayed on recovery")
 
@@ -179,6 +181,8 @@ class EngineRunner:
                     topic, key, value = serialize_event(ev)
                     self._producer.produce(topic, key=key, value=value)
                     produced += 1
+                    if ev.type is EventType.TRADE_EXECUTED:
+                        engine_trades_total.labels(symbol).inc()
                 self._seen[symbol].add(command.command_id)
                 self._since_snapshot[symbol] += 1
                 engine_commands_total.labels("applied").inc()

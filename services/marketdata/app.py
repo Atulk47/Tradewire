@@ -19,6 +19,7 @@ from contextlib import asynccontextmanager, suppress
 from typing import Any
 
 from fastapi import FastAPI, Response, WebSocket, WebSocketDisconnect
+from prometheus_client import Gauge
 from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -33,6 +34,7 @@ from shared.redis import make_redis
 
 log = get_logger("marketdata")
 WS_SLOW_CONSUMER = 1013
+ws_connections = Gauge("ws_connections", "Active WebSocket connections")
 
 
 @asynccontextmanager
@@ -90,6 +92,7 @@ async def _resolve_account(app: FastAPI, api_key: str) -> str | None:
 
 async def _serve_ws(app: FastAPI, websocket: WebSocket) -> None:
     await websocket.accept()
+    ws_connections.inc()
     redis: Redis = app.state.redis
     pubsub = redis.pubsub(ignore_subscribe_messages=True)
     queue: asyncio.Queue[str] = asyncio.Queue(maxsize=settings.ws_max_queue)
@@ -149,6 +152,7 @@ async def _serve_ws(app: FastAPI, websocket: WebSocket) -> None:
         for task in tasks:
             task.cancel()
         await pubsub.aclose()  # type: ignore[no-untyped-call]
+        ws_connections.dec()
         if overflow:
             with suppress(Exception):
                 await websocket.close(code=WS_SLOW_CONSUMER)

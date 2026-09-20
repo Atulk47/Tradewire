@@ -10,9 +10,11 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
+  # The API serves /metrics on its own HTTP port; the workers expose the ops
+  # server on :9100 (service DNS names match the compose service names).
   - job_name: api
     static_configs:
-      - targets: ["api:9100"]
+      - targets: ["api:8000"]
 
   - job_name: engine
     static_configs:
@@ -22,13 +24,17 @@ scrape_configs:
     static_configs:
       - targets: ["settlement:9100"]
 
+  - job_name: projector
+    static_configs:
+      - targets: ["projector:9100"]
+
   - job_name: marketdata
     static_configs:
       - targets: ["marketdata:9100"]
 
-  - job_name: outbox_relay
+  - job_name: relay
     static_configs:
-      - targets: ["outbox_relay:9100"]
+      - targets: ["relay:9100"]
 
   - job_name: reconciler
     static_configs:

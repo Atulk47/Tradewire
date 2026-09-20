@@ -43,6 +43,9 @@ CONSUMER = "settlement"
 log = get_logger("settlement")
 
 settle_seconds = Histogram("settle_seconds", "Time to settle one trade")
+settlement_lag_seconds = Histogram(
+    "settlement_lag_seconds", "Latency from order placement to settlement",
+    buckets=(0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30))
 settlements_total = Counter("settlements_total", "Messages processed", ["kind", "result"])
 
 
@@ -116,6 +119,9 @@ def settle_trade_event(session: Session, env: dict[str, Any]) -> Settled | None:
     sell_hold.amount_remaining -= qty              # HELD shares delivered
 
     session.add(ProcessedEvent(consumer=CONSUMER, event_id=event_id))
+    ts_ns = int(env.get("ts_ns", 0))
+    if ts_ns:  # ts_ns is the API placement time (real wall clock) carried on the event
+        settlement_lag_seconds.observe(max(0.0, time.time() - ts_ns / 1e9))
     # A balance-push event per account (keyed by account for market data, Phase 7).
     for account_id in (buyer, seller):
         session.add(Outbox(

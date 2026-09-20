@@ -1,18 +1,7 @@
 {
   "annotations": { "list": [] },
   "editable": true,
-  "panels": [
-    {
-      "type": "text",
-      "title": "Tradewire",
-      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
-      "id": 1,
-      "options": {
-        "mode": "markdown",
-        "content": "# Tradewire\n\nDashboard is provisioned. Panels (API latency, outbox lag, Kafka consumer lag, engine apply latency, trades/sec, settlement lag, reconciliation failures, WebSocket connections) are filled in Phase 8."
-      }
-    }
-  ],
+  "graphTooltip": 1,
   "schemaVersion": 39,
   "tags": ["tradewire"],
   "templating": { "list": [] },
@@ -20,5 +9,102 @@
   "timezone": "browser",
   "title": "Tradewire",
   "uid": "tradewire",
-  "version": 1
+  "version": 2,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "timeseries", "title": "API request rate by route (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 }, "id": 1,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "sum by (route) (rate(http_requests_total{service=\"api\"}[1m]))",
+        "legendFormat": "{{route}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "API p99 latency by route (s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 }, "id": 2,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "histogram_quantile(0.99, sum by (route, le) (rate(http_request_seconds_bucket{service=\"api\"}[5m])))",
+        "legendFormat": "{{route}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "Rate-limited (429) per second",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 }, "id": 3,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "sum(rate(http_requests_total{service=\"api\", status=\"429\"}[1m]))",
+        "legendFormat": "429/s" } ]
+    },
+    {
+      "type": "timeseries", "title": "Outbox lag (unpublished rows)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 }, "id": 4,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "outbox_lag_rows", "legendFormat": "rows" },
+        { "refId": "B", "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "outbox_oldest_unpublished_seconds", "legendFormat": "oldest age (s)" } ]
+    },
+    {
+      "type": "timeseries", "title": "Kafka consumer lag per group",
+      "description": "Requires a Kafka lag exporter (e.g. kafka-lag-exporter) scraped by Prometheus; empty until one is added.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 }, "id": 5,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "sum by (consumergroup) (kafka_consumergroup_lag)",
+        "legendFormat": "{{consumergroup}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "Engine apply latency p99 (s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 }, "id": 6,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "histogram_quantile(0.99, sum by (le) (rate(engine_apply_seconds_bucket[5m])))",
+        "legendFormat": "p99" } ]
+    },
+    {
+      "type": "timeseries", "title": "Trades/sec per symbol",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 }, "id": 7,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "sum by (symbol) (rate(engine_trades_total[1m]))",
+        "legendFormat": "{{symbol}}" } ]
+    },
+    {
+      "type": "timeseries", "title": "Settlement lag p99 (placement to settle, s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 }, "id": 8,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "histogram_quantile(0.99, sum by (le) (rate(settlement_lag_seconds_bucket[5m])))",
+        "legendFormat": "p99" } ]
+    },
+    {
+      "type": "timeseries", "title": "Reconciliation failures (5m increase)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 }, "id": 9,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "sum by (check) (increase(reconciliation_failures_total[5m]))",
+        "legendFormat": "{{check}}" } ]
+    },
+    {
+      "type": "stat", "title": "WebSocket connections",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 }, "id": 10,
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "thresholds" },
+        "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "targets": [ { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "expr": "sum(ws_connections)", "legendFormat": "connections" } ]
+    }
+  ]
 }
