@@ -186,7 +186,9 @@ Prometheus + Grafana · pytest / Hypothesis / Testcontainers · uv · ruff · my
 
 ## Docs
 
-- [docs/SPEC.md](docs/SPEC.md) — the full build specification.
+- [docs/learning/00-reading-order.md](docs/learning/00-reading-order.md) — start here.
+- [docs/interview-guide.md](docs/interview-guide.md) — pitch, walkthrough, deep-dive Q&A.
 - [docs/architecture.md](docs/architecture.md) — service-by-service walkthrough.
 - [docs/decisions/](docs/decisions/) — architecture decision records (ADRs).
 - [docs/learning/](docs/learning/) — one teaching note per phase.
+- [docs/SPEC.md](docs/SPEC.md) — the full build specification.
