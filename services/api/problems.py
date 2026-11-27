@@ -1,3 +1,9 @@
+# =============================================================================
+# services/api/problems.py  ·  SERVICE 1 (API)
+# WHAT: Error responses in the RFC 7807 "problem details" format — a consistent
+#       JSON error shape ({type, title, status, detail, ...}) for every failure
+#       (bad input, insufficient funds, rate limited), instead of ad-hoc errors.
+# =============================================================================
 """RFC 7807 problem-details errors (spec §6.1: "problem-details JSON everywhere")."""
 
 from __future__ import annotations

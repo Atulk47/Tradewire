@@ -1,3 +1,17 @@
+# =============================================================================
+# core/ledger.py  ·  LAYER: pure domain (core/, no I/O)
+# WHAT: The accounting brain. Builds "journal entries" (lists of signed postings)
+#       for every money event: deposit, hold, release, settle a trade. It knows
+#       WHICH accounts to debit/credit — nothing about the database.
+# DOUBLE-ENTRY RULE: every journal entry's postings SUM TO ZERO per asset. Money
+#       is only ever moved between accounts, never created or destroyed. That one
+#       rule (invariant I1) is why the exchange can't "lose" money.
+# ACCOUNTS: each (owner, asset, kind) is an account; kind is AVAILABLE / HELD /
+#       EXCHANGE. A buy puts cash in HELD until the trade settles.
+# PIPELINE: used by the settlement service (services/settlement/), which persists
+#       these entries into Postgres where DB constraints re-check the zero-sum.
+# BULLET: #3 (double-entry ledger).
+# =============================================================================
 """Pure double-entry ledger rules.
 
 The ledger is the source of truth for money and shares; balances are a derived

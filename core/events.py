@@ -1,3 +1,15 @@
+# =============================================================================
+# core/events.py  ·  LAYER: pure domain (core/, no I/O)
+# WHAT: The *facts* the engine emits — the Event envelope + one payload per
+#       event type (OrderAccepted, TradeExecuted, OrderFilled, ...). In an
+#       event-sourced system these events ARE the source of truth; everything
+#       else (balances, order book, UI) is a projection rebuilt from them.
+# KEY IDEA: event_id and sequence are DERIVED deterministically from
+#       (symbol, sequence) — no UUIDs, no clock — so replaying the same commands
+#       yields byte-identical events. That is what makes recovery possible.
+# PIPELINE: engine output → Kafka (orders.events / trades topics).
+# BULLET: #1 (per-symbol ordering via `sequence`) and #4 (replay/recovery).
+# =============================================================================
 """Event envelope and the engine's output event payloads.
 
 Every state change is an :class:`Event` — the envelope from spec §5 wrapping a

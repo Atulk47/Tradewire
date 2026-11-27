@@ -1,3 +1,13 @@
+# =============================================================================
+# services/marketdata/app.py  ·  SERVICE 6 of 7: Market Data (reader/serving half)
+# WHAT: The browser-facing side. REST endpoints return the current Redis view (for
+#       the initial page load / gap refetch); the /ws WebSocket subscribes a
+#       client to a symbol's public channel and, after API-key auth, its private
+#       balance channel — then streams every update pushed via Redis pub/sub.
+# BACKPRESSURE: each connection has a bounded queue; a client too slow to keep up
+#       is dropped (close code 1013) so one slow browser can't stall the server.
+# BULLET: #2 (WebSocket fan-out of live market data).
+# =============================================================================
 """Market-data web app: REST snapshots + a WebSocket fan-out (spec §6.5).
 
 REST endpoints return the current Redis view (used for the initial load and to

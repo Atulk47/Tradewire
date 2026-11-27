@@ -1,3 +1,11 @@
+# =============================================================================
+# services/api/rate_limit.py  ·  SERVICE 1 (API)
+# WHAT: A per-account token-bucket rate limiter (50 req/s, burst 100). Written as
+#       a single Redis Lua script so "check tokens AND consume one" happens
+#       atomically — no race where two requests both see the last token.
+# WHY A LUA SCRIPT: Redis runs the whole script without interruption; doing the
+#       same with separate GET/SET calls would let concurrent requests overspend.
+# =============================================================================
 """Per-account rate limiting via a Redis token bucket (spec §6.1).
 
 50 requests/second per account with a burst of 100, implemented as a single Lua

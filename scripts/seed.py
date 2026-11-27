@@ -1,3 +1,10 @@
+# =============================================================================
+# scripts/seed.py  ·  operational script (run once to set up demo data)
+# WHAT: Creates demo traders (alice/bob/carol), instruments, and opening cash +
+#       share deposits so there's something to trade with. Deposits go through
+#       the SAME pure ledger builder + repository that settlement uses, so the
+#       ledger balances from the very first row and the I1/I3 guards are exercised.
+# =============================================================================
 """Seed the database with demo traders, instruments and opening deposits.
 
     uv run python -m scripts.seed            # seed if empty

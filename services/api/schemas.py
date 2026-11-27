@@ -1,3 +1,9 @@
+# =============================================================================
+# services/api/schemas.py  ·  SERVICE 1 (API)
+# WHAT: Pydantic request/response models — the shape of JSON the API accepts and
+#       returns. Pydantic validates/coerces incoming bodies before any logic runs
+#       (bad input is rejected at the edge, not deep inside the engine).
+# =============================================================================
 """Request and response models for the Order API."""
 
 from __future__ import annotations

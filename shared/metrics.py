@@ -1,3 +1,10 @@
+# =============================================================================
+# shared/metrics.py  ·  LAYER: shared infrastructure
+# WHAT: Prometheus counters/histograms every service exposes at GET /metrics.
+#       Prometheus scrapes them; Grafana dashboards chart request rate, latency,
+#       trades, settlement lag and Kafka consumer lag.
+# BULLET: #2 (throughput/latency/consumer-lag metrics on Grafana).
+# =============================================================================
 """Prometheus metrics helpers shared by services (spec §8).
 
 Each service exposes ``GET /metrics`` via :func:`metrics_response`. Metric

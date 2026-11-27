@@ -1,3 +1,17 @@
+# =============================================================================
+# core/matching.py  ·  LAYER: pure domain (core/, no I/O)  ·  THE HEART
+# WHAT: The matching engine. `apply(command) -> list[Event]` takes one order (or
+#       cancel) and returns the events it produced (accepted / trades / fills /
+#       cancels). It is a PURE function of (engine state, command): no database,
+#       no network, no clock, no randomness.
+# WHY PURE MATTERS: determinism. Same commands in → same events out, every time.
+#       That is what lets us snapshot + replay to recover a crashed engine, and
+#       what makes the whole thing unit-testable without any infrastructure.
+# BENCHMARK: this in-process loop is the "~13,000 orders/sec" figure (bullet #1).
+# PIPELINE: fed by the engine SERVICE (services/engine/) which handles the Kafka
+#       I/O; this file only knows order-book logic.
+# BULLET: #1 (matching engine) and #4 (deterministic replay).
+# =============================================================================
 """The deterministic, single-symbol matching engine (spec §6.3).
 
 ``MatchingEngine.apply(command) -> list[Event]`` is the whole contract. It is a

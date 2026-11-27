@@ -1,3 +1,12 @@
+# =============================================================================
+# shared/wire.py  ·  LAYER: shared infrastructure
+# WHAT: The "contract" between services — the Kafka topic names and the exact
+#       JSON envelope shape that every message uses. One place so a producer and
+#       a consumer can never disagree about the format.
+# TOPICS: orders.commands (API→engine), orders.events (engine→world),
+#       trades (engine→settlement/marketdata), settlement.events (settlement→UI).
+# BULLET: #1 (symbol-partitioned topics) and #2 (settlement events → WebSockets).
+# =============================================================================
 """Kafka topic names and the on-the-wire event/command envelope (spec §5).
 
 Events and commands travel as JSON envelopes on Kafka. The API produces

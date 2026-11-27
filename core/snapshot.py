@@ -1,3 +1,17 @@
+# =============================================================================
+# core/snapshot.py  ·  LAYER: pure domain (core/, no I/O beyond bytes in/out)
+# WHAT: Freeze a running matching engine to a compact byte blob, and thaw it
+#       back. Captures the sequence counter, last trade price, the resting book
+#       (in price-time order so it rebuilds identically), and the set of already-
+#       applied command ids (so replay doesn't double-apply).
+# WHY: recovery speed. A crashed engine doesn't replay the WHOLE Kafka log from
+#       the beginning — it loads the latest snapshot and replays only the events
+#       after it (~0.34s for 10k commands). Deterministic gzip → equal state
+#       serializes to equal bytes.
+# PIPELINE: written/read by the engine SERVICE (services/engine/) to the
+#       engine_snapshots table; see also scripts/replay.py.
+# BULLET: #4 (snapshot + event-log replay recovery).
+# =============================================================================
 """Serialize and restore a :class:`~core.matching.MatchingEngine` (spec §6.3).
 
 A snapshot is a compact, deterministic byte blob holding everything needed to

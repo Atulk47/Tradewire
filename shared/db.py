@@ -1,3 +1,11 @@
+# =============================================================================
+# shared/db.py  ·  LAYER: shared infrastructure
+# WHAT: The database plumbing — SQLAlchemy engines and session factories. An
+#       ASYNC engine (asyncpg) for the long-running services, and a SYNC engine
+#       (psycopg) for one-shot tools (Alembic migrations, the seed script).
+# PIPELINE: everything that talks to Postgres gets its session from here.
+# BULLET: #3 (the ledger lives in Postgres) and #4 (outbox/idempotency tables).
+# =============================================================================
 """SQLAlchemy base, engines and session factories.
 
 Services use the **async** engine (asyncpg). Alembic and the seed script use the

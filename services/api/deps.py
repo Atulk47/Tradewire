@@ -1,3 +1,9 @@
+# =============================================================================
+# services/api/deps.py  ·  SERVICE 1 (API)
+# WHAT: FastAPI "dependencies" — the reusable per-request wiring that endpoints
+#       ask for: a DB session, a Redis client, the rate limiter, and auth
+#       (Bearer API key, compared by SHA-256 hash, never stored in plaintext).
+# =============================================================================
 """FastAPI dependencies: database session, Redis, rate limiter, and auth."""
 
 from __future__ import annotations

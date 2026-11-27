@@ -1,3 +1,11 @@
+# =============================================================================
+# services/api/app.py  ·  SERVICE 1 of 7: the Order API (front door)
+# WHAT: The FastAPI app. Wires together auth, rate limiting, request validation,
+#       trace-id middleware, the /v1/orders endpoints, /healthz and /metrics.
+# PIPELINE: this is where an order ENTERS the system — a REST POST becomes a row
+#       in Postgres + an outbox row; from there the relay pushes it to Kafka.
+# BULLET: #1 (REST ingestion) and #2 (/metrics) and #4 (idempotency keys).
+# =============================================================================
 """The Order API FastAPI application (spec §6.1)."""
 
 from __future__ import annotations

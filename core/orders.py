@@ -1,3 +1,13 @@
+# =============================================================================
+# core/orders.py  ·  LAYER: pure domain (core/, no I/O)
+# WHAT: The vocabulary of an order — Side (BUY/SELL), OrderType (LIMIT/MARKET),
+#       TimeInForce (GTC/IOC), OrderStatus — plus the two *commands* that drive
+#       the engine (SubmitCommand, CancelCommand) and the Order projection.
+# PIPELINE: a REST request becomes a SubmitCommand; the engine consumes it and
+#       emits events. Commands carry a header (command_id/trace_id/ts_ns) that
+#       every output event inherits, which is what makes replay deterministic.
+# BULLET: #1 (order ingestion → matching) and #4 (trace_id for safe retries).
+# =============================================================================
 """Order-domain enums, the order projection, and the commands the engine consumes.
 
 The matching engine is driven by two **commands** (the payloads carried on the

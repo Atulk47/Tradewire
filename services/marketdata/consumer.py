@@ -1,3 +1,14 @@
+# =============================================================================
+# services/marketdata/consumer.py  ·  SERVICE 6 of 7: Market Data (writer half)
+# WHAT: Reads orders.events + trades + settlement.events and maintains live views
+#       in Redis: the order book, the trade tape, 1-minute candles, last price,
+#       and per-account balance nudges. Publishes each change on a Redis pub/sub
+#       channel so WebSocket servers can push it to browsers.
+# FULLY DERIVED: every Redis view is rebuildable from the Kafka log, so on
+#       startup it clears Redis and replays from offset 0 — "flush Redis,
+#       restart, it comes back" just works.
+# BULLET: #2 (real-time order-book/trade updates via Redis → WebSockets).
+# =============================================================================
 """Market-data consumer: builds the Redis views from Kafka (spec §6.5).
 
 Consumes ``orders.events`` (to project the order book), ``trades`` (the tape,

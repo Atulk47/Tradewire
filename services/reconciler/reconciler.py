@@ -1,3 +1,13 @@
+# =============================================================================
+# services/reconciler/reconciler.py  ·  SERVICE 7 of 7: the Reconciler (auditor)
+# WHAT: An independent watchdog. Every 30s it runs SQL checks for invariants
+#       I1–I8 (e.g. "do all postings sum to zero?", "is any balance negative?",
+#       "is every trade settled exactly once?"). Each query returns the OFFENDING
+#       rows; empty = healthy. Failures are logged and counted as metrics.
+# WHY SEPARATE: it trusts no service's own claim of correctness — it checks the
+#       database directly. It actually caught a real lost-update bug once.
+# BULLET: #3 (keeps balances consistent independently of application code).
+# =============================================================================
 """The reconciler: checks the correctness invariants against Postgres (spec §6.6).
 
 Runs every 30 seconds (and on demand via ``make reconcile``) and verifies the

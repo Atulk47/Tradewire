@@ -1,3 +1,14 @@
+# =============================================================================
+# services/projector/projector.py  ·  SERVICE 4 of 7: the Order Projector
+# WHAT: Reads orders.events and updates the `orders` table (status, filled_qty)
+#       so the API's "GET my orders" reflects what the engine did. A classic
+#       read-model/projection in event sourcing: the events are truth, this table
+#       is just a convenient view rebuilt from them.
+# IDEMPOTENT: each event sets ABSOLUTE values (not deltas), and the Kafka offset
+#       is committed only after the DB commit — so re-delivering an event is
+#       harmless (at-least-once delivery + idempotent write).
+# BULLET: #4 (idempotent consumers).
+# =============================================================================
 """Order status projector (spec §6.3, Phase 4 deliverable).
 
 Consumes ``orders.events`` and keeps the ``orders`` projection (status,

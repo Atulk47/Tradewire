@@ -1,3 +1,14 @@
+# =============================================================================
+# shared/models.py  ·  LAYER: shared infrastructure (the DB schema in Python)
+# WHAT: Every table as a SQLAlchemy model, grouped by role:
+#       - write-side safety: idempotency_keys, holds, outbox
+#       - the ledger: ledger_accounts, journal_entries, postings, balances
+#       - projections (rebuildable views): orders, balances
+#       - operational: processed_events (dedup), engine_snapshots
+# KEY: invariants are enforced in the DATABASE, not just app code — I1 (zero-sum
+#       trigger) and I3 (no negative balance CHECK) are declared with the schema.
+# BULLET: #3 (ledger + DB constraints) and #4 (outbox + idempotency + snapshots).
+# =============================================================================
 """SQLAlchemy models for the full schema (spec §5).
 
 Grouped by role: write-side safety (idempotency, holds, outbox), the ledger

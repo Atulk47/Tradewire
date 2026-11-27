@@ -1,3 +1,15 @@
+# =============================================================================
+# core/orderbook.py  ·  LAYER: pure domain (core/, no I/O)
+# WHAT: The data structure that holds resting (unmatched) orders for ONE symbol:
+#       bids sorted high→low, asks low→high, each price level a FIFO queue so
+#       the oldest order at a price trades first ("price-time priority").
+# WHY TWO STRUCTURES: a SortedDict (price → level) finds the best price in
+#       O(log n); an order_id → node dict cancels any order in O(1). Each level
+#       is a doubly-linked list so unlinking a node is O(1) (no scan).
+# PIPELINE: owned by the matching engine (core/matching.py); only stores/mutates
+#       orders — the matching *logic* lives next door.
+# BULLET: #1 (the ~13k orders/sec matching engine core).
+# =============================================================================
 """A single-symbol limit order book.
 
 Layout follows spec §6.3: bids sorted high→low, asks low→high, and each price

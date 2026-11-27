@@ -1,3 +1,11 @@
+# =============================================================================
+# core/money.py  ·  LAYER: pure domain (core/, no I/O, no frameworks)
+# WHAT: The money "alphabet". Cash is integer *paise* (₹1 = 100 paise); shares
+#       are integer counts. NEVER floats — floats drift and can invent or lose
+#       fractions of a paisa. Every price/amount in the system is built here.
+# PIPELINE: foundation layer — imported by orders, events, ledger, matching.
+# BULLET: #3 (double-entry ledger) — exactness starts with integers-only money.
+# =============================================================================
 """Integer money and quantity primitives.
 
 Every value in the money path is an **integer**: cash in *paise* (1 rupee = 100

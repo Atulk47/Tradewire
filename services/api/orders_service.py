@@ -1,3 +1,14 @@
+# =============================================================================
+# services/api/orders_service.py  ·  SERVICE 1 (API) — the transactional heart
+# WHAT: `place_order` does EVERYTHING a submit needs in ONE database transaction:
+#       check the idempotency key, validate, place a fund hold (ledger CHECK
+#       enforces it), write the `orders` projection row, AND write the `outbox`
+#       row carrying the OrderSubmitted command.
+# THE KEY IDEA (transactional outbox): the business change and the "to-be-sent"
+#       Kafka message commit together or not at all. So a crash can never leave
+#       money held with no order sent, or an order sent with no money held.
+# BULLET: #4 (idempotency keys + transactional outbox = safe retries/crashes).
+# =============================================================================
 """Order placement and cancellation — the transactional core of the API (spec §6.1).
 
 ``place_order`` does everything a submit needs in **one transaction**: idempotency,

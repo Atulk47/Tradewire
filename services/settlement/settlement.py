@@ -1,3 +1,15 @@
+# =============================================================================
+# services/settlement/settlement.py  ·  SERVICE 5 of 7: Settlement (moves money)
+# WHAT: Reads `trades` and turns each TradeExecuted into real money movement via
+#       the double-entry ledger (core/ledger.py): buyer's HELD cash → seller's
+#       AVAILABLE cash, seller's HELD shares → buyer's AVAILABLE shares, excess
+#       hold refunded. Also releases holds on cancels/rejects. All in ONE DB txn.
+# EXACTLY-ONCE SETTLEMENT (invariant I7): a `processed_events` row + a UNIQUE
+#       trade_id make a re-delivered trade a no-op — a trade can never settle
+#       twice. Offset committed AFTER the DB commit. Poison messages → DLQ with
+#       exponential backoff after 5 failures.
+# BULLET: #3 (double-entry ledger) and #4 (idempotent consumer).
+# =============================================================================
 """Settlement service (spec §6.4).
 
 Consumes ``trades`` (at-least-once) and settles each ``TradeExecuted`` into the

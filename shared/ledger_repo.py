@@ -1,3 +1,16 @@
+# =============================================================================
+# shared/ledger_repo.py  ·  LAYER: shared infrastructure (the ledger's DB bridge)
+# WHAT: Takes a pure JournalEntry from core/ledger.py and WRITES it to Postgres:
+#       resolves each account, inserts the entry + its postings, and updates the
+#       derived `balances` projection — all in ONE transaction.
+# TWO DB GUARDS FIRE HERE: the deferred zero-sum trigger (I1) rejects a non-
+#       balancing entry; the balances CHECK (I3) rejects anything that would push
+#       a balance negative — that CHECK *is* how "insufficient funds" is enforced.
+# CONCURRENCY NOTE: balances update with an atomic `SET amount = amount + delta`
+#       (not read-modify-write) so concurrent holds + settlements can't lose
+#       updates — a real bug the reconciler once caught (ADR 0022).
+# BULLET: #3 (double-entry ledger enforced at the DB layer).
+# =============================================================================
 """Persisting pure ledger journal entries to Postgres (synchronous).
 
 Bridges :mod:`core.ledger` (pure postings) to the database: it resolves each

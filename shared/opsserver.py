@@ -1,3 +1,11 @@
+# =============================================================================
+# shared/opsserver.py  ·  LAYER: shared infrastructure
+# WHAT: A tiny health/metrics HTTP server on a background thread, for the
+#       services that AREN'T FastAPI (relay, engine, projector, settlement,
+#       reconciler). Gives them GET /healthz and GET /metrics without dragging in
+#       a whole web framework.
+# BULLET: #2 (every service is observable).
+# =============================================================================
 """A tiny HTTP ops server for non-FastAPI services (relay, engine, projector).
 
 Serves ``GET /healthz`` and ``GET /metrics`` (Prometheus) from a daemon thread so

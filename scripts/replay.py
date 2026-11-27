@@ -1,3 +1,12 @@
+# =============================================================================
+# scripts/replay.py  ·  operational script (proves determinism / invariant I9)
+# WHAT: Replays every command from the Kafka log into a FRESH engine and checks
+#       the rebuilt state. With --verify it confirms the replay produced
+#       BYTE-IDENTICAL events to what the live engine originally emitted.
+# WHY IT MATTERS: this is the proof behind "event sourcing works here" — if the
+#       log + pure engine always reproduce the same events, then recovery and
+#       audit are trustworthy. This is the test harness behind bullet #4.
+# =============================================================================
 """Rebuild engine state from ``orders.commands`` and check determinism (Phase 6).
 
     uv run python -m scripts.replay

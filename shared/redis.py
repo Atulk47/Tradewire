@@ -1,3 +1,10 @@
+# =============================================================================
+# shared/redis.py  ·  LAYER: shared infrastructure
+# WHAT: One-liner factory for an async Redis client. Redis is used two ways:
+#       (1) the API's rate limiter, and (2) market data's live projections +
+#       pub/sub channels that fan out to WebSocket clients.
+# BULLET: #2 (Redis pub/sub → WebSockets).
+# =============================================================================
 """Async Redis client factory."""
 
 from __future__ import annotations

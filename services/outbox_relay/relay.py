@@ -1,3 +1,16 @@
+# =============================================================================
+# services/outbox_relay/relay.py  ·  SERVICE 2 of 7: the Outbox Relay
+# WHAT: The bridge from Postgres to Kafka. The API only writes commands to the
+#       `outbox` table (inside its transaction). This relay polls that table and
+#       actually publishes each row to Kafka, then marks it published.
+# WHY IT EXISTS: it completes the transactional-outbox pattern. The API never
+#       talks to Kafka directly (it can't do a DB+Kafka atomic write), so it
+#       writes the intent to the DB and the relay delivers it reliably.
+# AT-LEAST-ONCE: a crash between "produced" and "marked" re-publishes; downstream
+#       consumers dedupe by event_id, so no harm. FOR UPDATE SKIP LOCKED lets
+#       several relay copies share the work without stepping on each other.
+# BULLET: #4 (transactional outbox between PostgreSQL and Kafka).
+# =============================================================================
 """Outbox relay: publishes unpublished ``outbox`` rows to Kafka (spec §6.2).
 
 Polls ``outbox`` with ``FOR UPDATE SKIP LOCKED`` (so several relays can share the

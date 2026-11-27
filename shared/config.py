@@ -1,3 +1,11 @@
+# =============================================================================
+# shared/config.py  ·  LAYER: shared infrastructure
+# WHAT: One typed Settings object (Pydantic) built from environment variables —
+#       database URL, Kafka brokers, Redis URL, tick size, rate limits, etc.
+#       Every service imports `settings` instead of reading os.environ directly.
+# WHY: no secrets in code; all knobs in one validated place (.env.example lists
+#       them). Changing a port or a limit is an env change, not a code change.
+# =============================================================================
 """Central configuration, read from environment variables (see .env.example).
 
 No secrets live in the repo; every service constructs :data:`settings` at import

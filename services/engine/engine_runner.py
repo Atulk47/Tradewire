@@ -1,3 +1,17 @@
+# =============================================================================
+# services/engine/engine_runner.py  ·  SERVICE 3 of 7: the Engine (I/O wrapper)
+# WHAT: The service that wraps the pure core/matching.py engine with Kafka I/O.
+#       Consumes commands from orders.commands, runs ONE engine per symbol
+#       (single-threaded = deterministic), and produces the resulting events.
+# EXACTLY-ONCE (the hard part): consuming a command, producing its events, AND
+#       committing the read offset all happen in ONE Kafka transaction
+#       (read-process-write). So each command is processed exactly once even
+#       across crashes. Duplicate commands are also deduped by command_id.
+# RECOVERY: periodically snapshots engine state to Postgres; on restart it
+#       restores the latest snapshot, seeks back, and replays only since then,
+#       WITHOUT re-emitting already-published events (~0.34s for 10k commands).
+# BULLET: #1 (the matching engine) and #4 (snapshot + replay recovery).
+# =============================================================================
 """The matching-engine service wrapper (spec §6.3).
 
 Consumes commands from ``orders.commands``, runs one pure

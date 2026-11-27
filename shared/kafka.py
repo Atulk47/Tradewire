@@ -1,3 +1,14 @@
+# =============================================================================
+# shared/kafka.py  ·  LAYER: shared infrastructure
+# WHAT: Factory functions for correctly-configured Kafka producers/consumers.
+#       The defaults encode our safety rules: producers use acks=all +
+#       enable.idempotence (no silent message loss or duplication); the engine
+#       gets a TRANSACTIONAL producer (exactly-once read-process-write);
+#       consumers disable auto-commit and read only committed records.
+# WHY CENTRAL: these flags are easy to get subtly wrong, so they live in one
+#       place and every service inherits the safe configuration.
+# BULLET: #1 (Kafka transport) and #4 (idempotent/transactional delivery).
+# =============================================================================
 """Kafka client helpers (confluent-kafka).
 
 Producers use ``acks=all`` and ``enable.idempotence=true`` (spec §5). The engine

@@ -1,3 +1,12 @@
+# =============================================================================
+# services/marketdata/views.py  ·  SERVICE 6 of 7: Market Data (shared schema)
+# WHAT: The single definition of the Redis key layout (book:{symbol},
+#       trades:{symbol}, candles:{symbol}:1m, md:last:{symbol}) + the pure
+#       candle-folding logic + async readers for the REST snapshots. Both the
+#       writer (consumer.py) and the reader (app.py) import from here so the key
+#       names can't drift between them.
+# BULLET: #2 (market-data projections in Redis).
+# =============================================================================
 """Redis market-data key schema, the pure candle fold, and async snapshot reads.
 
 Per symbol the market-data service keeps three views in Redis, all derived from

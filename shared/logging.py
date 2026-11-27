@@ -1,3 +1,11 @@
+# =============================================================================
+# shared/logging.py  ·  LAYER: shared infrastructure
+# WHAT: JSON log lines, each tagged with a `trace_id`. Because the same trace_id
+#       is carried from the API request onto the command and every event it
+#       produces, you can grep one order's whole journey — API → engine →
+#       settlement — across all services by that single id.
+# BULLET: #2 (observability).
+# =============================================================================
 """Structured JSON logging with a trace id (spec quality bar §2).
 
 Every service calls :func:`configure_logging` once at startup and uses

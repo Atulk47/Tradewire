@@ -1,3 +1,10 @@
+# =============================================================================
+# scripts/create_topics.py  ·  operational script (one-time Kafka setup)
+# WHAT: Creates the four Kafka topics (orders.commands, orders.events, trades,
+#       settlement.events), each partitioned by symbol. Idempotent — existing
+#       topics are left alone — so it's safe to run on every startup.
+# BULLET: #1 (symbol-partitioned topics preserve per-symbol ordering).
+# =============================================================================
 """Create the Kafka topics (spec §5).
 
     uv run python -m scripts.create_topics

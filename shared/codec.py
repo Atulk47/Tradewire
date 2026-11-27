@@ -1,3 +1,12 @@
+# =============================================================================
+# shared/codec.py  ·  LAYER: shared infrastructure
+# WHAT: The translator between the wire (JSON bytes on Kafka) and the domain
+#       (Python dataclasses from core/). `parse_command` decodes an incoming
+#       command; `serialize_event`/`event_envelope` encode an outgoing event.
+# WHY SEPARATE FROM core/: core/ stays pure and framework-free; all the messy
+#       JSON/encoding lives here at the boundary.
+# BULLET: #1 (orders flow through Kafka as these envelopes).
+# =============================================================================
 """JSON (de)serialization between Kafka envelopes and domain objects.
 
 The engine consumes command envelopes (``parse_command``) and produces event
