@@ -5,7 +5,7 @@
 The project skeleton and its infrastructure. There is no trading logic yet — this phase
 sets up everything the later phases stand on: the repository layout, a reproducible Python
 3.12 toolchain (uv + ruff + mypy + pytest), a Makefile of developer commands, a GitHub
-Actions CI pipeline, `CLAUDE.md`, and a Docker Compose stack that brings up Kafka (KRaft),
+Actions CI pipeline, and a Docker Compose stack that brings up Kafka (KRaft),
 PostgreSQL, Redis, Prometheus and Grafana. The acceptance bar for this phase is simple:
 `make up` starts all infrastructure **healthy**, and CI is green on a trivial test.
 

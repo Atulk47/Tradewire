@@ -31,9 +31,9 @@ Build **Tradewire**, a small but production-grade stock exchange: clients place 
 | Market data | Top of book, depth (top 10 levels), trade tape, 1-minute OHLC candles |
 | Clients | REST API, WebSocket stream, simple React web UI |
 
-## 2. Instructions for Claude Code
+## 2. Build approach
 
-Claude Code builds this project end to end, one phase at a time (section 9), and teaches it as it goes. The person reading this repo is a final-year CS student who will learn the system step by step and later explain it in interviews.
+This project is built end to end, one phase at a time (section 9), documenting the reasoning as it goes. The person reading this repo is a final-year CS student who will learn the system step by step and later explain it in interviews.
 
 ### Working rules
 - **One phase at a time.** Finish a phase, make all its acceptance checks pass, commit, then stop and summarize before starting the next.
@@ -81,7 +81,6 @@ The stack is Python services around Kafka, PostgreSQL and Redis, all run locally
 ### Repository layout
 ```
 tradewire/
-â”œâ”€â”€ CLAUDE.md                  # short pointer to this spec + working rules
 â”œâ”€â”€ README.md
 â”œâ”€â”€ Makefile                   # up, down, test, lint, bench, replay, chaos
 â”œâ”€â”€ docker-compose.yml
@@ -378,7 +377,7 @@ The finished repo must let a recruiter understand the project in two minutes and
 
 ### `docs/interview-guide.md` contents
 
-Claude Code writes this last, using the real numbers and code from the finished repo:
+Written last, using the real numbers and code from the finished repo:
 - **60-second pitch** and a **5-minute walkthrough** script that follows the order lifecycle diagram.
 - **Deep-dive answers (with file references)** to at least these questions:Why is the matching engine single-threaded, and how does the system still scale?
 - How does a retried API request avoid placing two orders?

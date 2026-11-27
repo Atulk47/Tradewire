@@ -28,3 +28,6 @@ web/dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# AI assistant working guide (local only, not published)
+CLAUDE.md
