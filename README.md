@@ -19,6 +19,17 @@ Kafka event, so the entire exchange can be rebuilt exactly by replaying its hist
 New here? Start with **[docs/learning/00-reading-order.md](docs/learning/00-reading-order.md)**.
 Interviewing on this project? See **[docs/interview-guide.md](docs/interview-guide.md)**.
 
+## Demo
+
+<!-- Replace this block once deployed/recorded:
+- **Live demo:** https://<your-live-url>   (demo traders: alice / bob)
+- Or a short screen recording below. -->
+
+_A 60–90s screen capture of the live stack — placing orders and watching the book,
+tape, candles and balances update over WebSocket — goes here (`docs/images/demo.gif`)._
+
+![demo](docs/images/demo.gif)
+
 ## Status
 
 Built in ten phases (see [docs/SPEC.md](docs/SPEC.md) §9). Complete so far:
@@ -152,6 +163,9 @@ flowchart LR
 Requires Docker Desktop, [uv](https://docs.astral.sh/uv/), and (optionally) GNU Make.
 
 ```bash
+git clone https://github.com/<your-username>/tradewire.git
+cd tradewire
+
 make install     # sync the Python environment (uv, Python 3.12)
 make up          # start the whole stack: infra + API, relay, engine, projector,
                  # settlement and market data (an init step migrates, seeds and
